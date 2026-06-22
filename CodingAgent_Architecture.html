@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autonomous Coding Agent — Full Architecture | Agentic AI System Design</title>
+<style>
+  :root {
+    --bg: #0D1117; --surface: #161B27; --surface2: #1E2436; --surface3: #252D42;
+    --border: #2D3555; --text: #E2E8F0; --muted: #94A3B8; --code-bg: #0A0D14;
+    --teal: #2DD4BF; --green: #34D399; --yellow: #FBBF24; --red: #F87171;
+    --orange: #FB923C; --purple: #A78BFA; --cyan: #22D3EE; --indigo: #818CF8;
+    --blue: #60A5FA; --pink: #F472B6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; line-height: 1.7; padding-bottom: 80px; }
+
+  /* ── HEADER ── */
+  .page-header { background: linear-gradient(135deg, #0D1117 0%, #0a0f1e 50%, #0f0a1a 100%); border-bottom: 1px solid var(--border); padding: 52px 32px 44px; text-align: center; position: relative; overflow: hidden; }
+  .page-header::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(45,212,191,0.06) 0%, transparent 70%); pointer-events: none; }
+  .badge { display: inline-block; background: rgba(45,212,191,0.12); border: 1px solid var(--teal); color: var(--teal); padding: 4px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; }
+  .page-header h1 { font-size: 2.3rem; font-weight: 800; margin-bottom: 10px; line-height: 1.2; }
+  .page-header h1 span { color: var(--teal); }
+  .page-header p { color: var(--muted); font-size: 0.97rem; max-width: 740px; margin: 0 auto 28px; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .toc a { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); padding: 6px 14px; border-radius: 99px; font-size: 13px; text-decoration: none; transition: all 0.2s; }
+  .toc a:hover { border-color: var(--teal); color: var(--teal); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+  .section { margin: 48px 0; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: var(--surface); }
+  .section-header { border-bottom: 1px solid var(--border); padding: 22px 32px; display: flex; align-items: center; gap: 14px; }
+  .section-header.teal   { background: linear-gradient(90deg, rgba(45,212,191,0.09) 0%, transparent 100%); }
+  .section-header.purple { background: linear-gradient(90deg, rgba(167,139,250,0.09) 0%, transparent 100%); }
+  .section-header.cyan   { background: linear-gradient(90deg, rgba(34,211,238,0.09) 0%, transparent 100%); }
+  .section-header.orange { background: linear-gradient(90deg, rgba(251,163,60,0.09) 0%, transparent 100%); }
+  .section-header.green  { background: linear-gradient(90deg, rgba(52,211,153,0.09) 0%, transparent 100%); }
+  .section-header.yellow { background: linear-gradient(90deg, rgba(251,191,36,0.09) 0%, transparent 100%); }
+  .section-header.indigo { background: linear-gradient(90deg, rgba(129,140,248,0.09) 0%, transparent 100%); }
+  .section-header.blue   { background: linear-gradient(90deg, rgba(96,165,250,0.09) 0%, transparent 100%); }
+  .section-num { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px; white-space: nowrap; color: #0A0D14; }
+  .num-teal   { background: var(--teal); }
+  .num-purple { background: var(--purple); }
+  .num-cyan   { background: var(--cyan); }
+  .num-orange { background: var(--orange); }
+  .num-green  { background: var(--green); }
+  .num-yellow { background: var(--yellow); }
+  .num-indigo { background: var(--indigo); }
+  .num-blue   { background: var(--blue); }
+  .section-header h2 { font-size: 1.3rem; font-weight: 700; }
+  .section-body { padding: 32px; }
+
+  /* ── PROSE ── */
+  .prose p { color: var(--muted); margin-bottom: 14px; font-size: 0.97rem; }
+  .prose p strong { color: var(--text); }
+  .prose p code { background: var(--surface2); color: var(--teal); padding: 2px 7px; border-radius: 4px; font-size: 0.88em; font-family: 'Cascadia Code','Fira Code',monospace; }
+  h3.sub { font-size: 1rem; font-weight: 700; color: var(--text); margin: 26px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+
+  /* ── DIAGRAM BOXES ── */
+  .diagram-wrap { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 24px 28px; margin: 18px 0; overflow-x: auto; }
+  .diagram-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 600; margin-bottom: 14px; }
+  .dl-teal   { color: var(--teal); }
+  .dl-purple { color: var(--purple); }
+  .dl-cyan   { color: var(--cyan); }
+  .diagram-wrap pre { font-family: 'Cascadia Code','Fira Code',monospace; font-size: 12.5px; color: #A9C5E8; line-height: 1.65; white-space: pre; }
+  .hl-teal   { color: var(--teal); font-weight: 700; }
+  .hl-purple { color: var(--purple); font-weight: 700; }
+  .hl-cyan   { color: var(--cyan); font-weight: 700; }
+  .hl-green  { color: var(--green); font-weight: 700; }
+  .hl-yellow { color: var(--yellow); font-weight: 700; }
+  .hl-orange { color: var(--orange); font-weight: 700; }
+  .hl-red    { color: var(--red); font-weight: 700; }
+  .hl-muted  { color: #5C6B8A; }
+
+  /* ── CALLOUTS ── */
+  .callout { border-radius: 8px; padding: 16px 20px; margin: 18px 0; display: flex; gap: 14px; }
+  .callout.teal  { background: rgba(45,212,191,0.07);  border: 1px solid rgba(45,212,191,0.3);  border-left: 4px solid var(--teal); }
+  .callout.warn  { background: rgba(251,191,36,0.07);  border: 1px solid rgba(251,191,36,0.3);  border-left: 4px solid var(--yellow); }
+  .callout.tip   { background: rgba(52,211,153,0.07);  border: 1px solid rgba(52,211,153,0.3);  border-left: 4px solid var(--green); }
+  .callout.info  { background: rgba(96,165,250,0.07);  border: 1px solid rgba(96,165,250,0.3);  border-left: 4px solid var(--blue); }
+  .callout.purple{ background: rgba(167,139,250,0.07); border: 1px solid rgba(167,139,250,0.3); border-left: 4px solid var(--purple); }
+  .callout .icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+  .callout .content .label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-bottom: 4px; }
+  .callout.teal  .label { color: var(--teal); }
+  .callout.warn  .label { color: var(--yellow); }
+  .callout.tip   .label { color: var(--green); }
+  .callout.info  .label { color: var(--blue); }
+  .callout.purple .label { color: var(--purple); }
+  .callout .content p { color: var(--muted); font-size: 0.92rem; margin: 0; }
+  .callout .content p strong { color: var(--text); }
+  .callout .content p code { background: var(--surface2); color: var(--teal); padding: 1px 5px; border-radius: 4px; font-size: 0.87em; font-family: 'Cascadia Code',monospace; }
+
+  /* ── FOLDER TREE ── */
+  .tree-wrap { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 24px 28px; margin: 18px 0; }
+  .tree-wrap pre { font-family: 'Cascadia Code','Fira Code',monospace; font-size: 13px; line-height: 1.75; }
+  .t-dir    { color: var(--blue); font-weight: 600; }
+  .t-py     { color: var(--teal); }
+  .t-cfg    { color: var(--yellow); }
+  .t-ci     { color: var(--orange); }
+  .t-test   { color: var(--purple); }
+  .t-doc    { color: var(--green); }
+  .t-comment{ color: #5C6B8A; font-style: italic; }
+  .t-branch { color: #4A5568; }
+
+  /* ── LIBRARY TABLE ── */
+  .lib-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+  .lib-table th { background: var(--surface2); color: var(--teal); font-weight: 600; font-size: 11px; text-transform: uppercase; padding: 10px 16px; text-align: left; border-bottom: 2px solid var(--border); }
+  .lib-table td { padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .lib-table td:first-child { font-family: 'Cascadia Code','Fira Code',monospace; color: var(--teal); font-size: 12.5px; white-space: nowrap; }
+  .lib-table td:nth-child(2) { color: var(--text); font-weight: 600; }
+  .lib-table td:nth-child(3) { color: var(--muted); }
+  .lib-table td:nth-child(4) { color: var(--muted); font-size: 12px; }
+  .tier { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+  .tier-core   { background: rgba(45,212,191,0.15); color: var(--teal); border: 1px solid rgba(45,212,191,0.4); }
+  .tier-agent  { background: rgba(167,139,250,0.15); color: var(--purple); border: 1px solid rgba(167,139,250,0.4); }
+  .tier-infra  { background: rgba(251,191,36,0.15); color: var(--yellow); border: 1px solid rgba(251,191,36,0.4); }
+  .tier-dev    { background: rgba(96,165,250,0.15); color: var(--blue); border: 1px solid rgba(96,165,250,0.4); }
+  .tier-ui     { background: rgba(244,114,182,0.15); color: var(--pink); border: 1px solid rgba(244,114,182,0.4); }
+
+  /* ── COMPONENT CARDS ── */
+  .comp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 18px 0; }
+  @media (max-width: 720px) { .comp-grid { grid-template-columns: 1fr; } }
+  .comp-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+  .comp-card .comp-tag { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-bottom: 8px; }
+  .comp-card h4 { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .comp-card ul { list-style: none; padding: 0; }
+  .comp-card ul li { font-size: 13px; color: var(--muted); padding: 3px 0; padding-left: 14px; position: relative; }
+  .comp-card ul li::before { content: '›'; position: absolute; left: 0; color: var(--teal); }
+  .comp-card ul li code { background: var(--surface); color: var(--teal); padding: 1px 5px; border-radius: 3px; font-size: 0.87em; font-family: 'Cascadia Code',monospace; }
+  .comp-card ul li strong { color: var(--text); }
+
+  /* ── PIPELINE STEPS ── */
+  .pipeline { display: flex; align-items: flex-start; gap: 0; margin: 18px 0; flex-wrap: wrap; }
+  .pipe-step { flex: 1; min-width: 120px; text-align: center; position: relative; }
+  .pipe-step + .pipe-step::before { content: '→'; position: absolute; left: -12px; top: 20px; color: var(--muted); font-size: 18px; }
+  .pipe-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin: 0 auto 10px; }
+  .pi-teal   { background: rgba(45,212,191,0.15);  border: 2px solid var(--teal); }
+  .pi-purple { background: rgba(167,139,250,0.15); border: 2px solid var(--purple); }
+  .pi-green  { background: rgba(52,211,153,0.15);  border: 2px solid var(--green); }
+  .pi-yellow { background: rgba(251,191,36,0.15);  border: 2px solid var(--yellow); }
+  .pi-orange { background: rgba(251,163,60,0.15);  border: 2px solid var(--orange); }
+  .pi-blue   { background: rgba(96,165,250,0.15);  border: 2px solid var(--blue); }
+  .pipe-step .name { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .pipe-step .detail { font-size: 11px; color: var(--muted); }
+
+  /* ── STEP FLOW ── */
+  .step-flow { display: flex; flex-direction: column; gap: 0; margin: 18px 0; }
+  .step-row { display: flex; gap: 14px; }
+  .step-dot-col { display: flex; flex-direction: column; align-items: center; width: 32px; flex-shrink: 0; }
+  .step-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 14px; }
+  .d-teal   { background: rgba(45,212,191,0.2);  border: 2px solid var(--teal);   color: var(--teal); }
+  .d-purple { background: rgba(167,139,250,0.2); border: 2px solid var(--purple); color: var(--purple); }
+  .d-green  { background: rgba(52,211,153,0.2);  border: 2px solid var(--green);  color: var(--green); }
+  .d-yellow { background: rgba(251,191,36,0.2);  border: 2px solid var(--yellow); color: var(--yellow); }
+  .d-orange { background: rgba(251,163,60,0.2);  border: 2px solid var(--orange); color: var(--orange); }
+  .d-blue   { background: rgba(96,165,250,0.2);  border: 2px solid var(--blue);   color: var(--blue); }
+  .step-line { width: 2px; background: var(--border); flex: 1; margin: 0 auto; }
+  .step-row:last-child .step-line { display: none; }
+  .step-body { flex: 1; padding: 12px 0 12px 4px; }
+  .step-body h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .step-body p { font-size: 13px; color: var(--muted); }
+  .step-body p code { background: var(--surface2); color: var(--teal); padding: 1px 5px; border-radius: 4px; font-size: 0.87em; font-family: 'Cascadia Code',monospace; }
+  .step-body p strong { color: var(--text); }
+  .step-body .sub-list { margin-top: 6px; padding-left: 12px; list-style: none; }
+  .step-body .sub-list li { font-size: 12.5px; color: var(--muted); padding: 2px 0; padding-left: 12px; position: relative; }
+  .step-body .sub-list li::before { content: '·'; position: absolute; left: 0; color: var(--teal); }
+  .step-body .sub-list li code { background: var(--surface2); color: var(--teal); padding: 1px 4px; border-radius: 3px; font-size: 0.87em; font-family: 'Cascadia Code',monospace; }
+
+  /* ── YAML BLOCK ── */
+  .yaml-wrap { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: 18px 0; }
+  .yaml-header { background: var(--surface2); border-bottom: 1px solid var(--border); padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; }
+  .yaml-fname { font-size: 12px; font-family: 'Cascadia Code',monospace; color: var(--orange); }
+  .yaml-wrap pre { padding: 22px 24px; overflow-x: auto; font-family: 'Cascadia Code','Fira Code',monospace; font-size: 12.5px; line-height: 1.65; color: #E2E8F0; }
+  .y-key  { color: #61AFEF; } .y-val  { color: #98C379; } .y-num  { color: #D19A66; }
+  .y-cm   { color: #5C6370; font-style: italic; } .y-kw   { color: #C678DD; } .y-sec  { color: #E5C07B; }
+  .y-bool { color: #D19A66; }
+
+  /* ── TUI MOCKUP ── */
+  .tui-mockup { background: #0D0D0D; border: 1px solid #333; border-radius: 10px; overflow: hidden; margin: 18px 0; font-family: 'Cascadia Code','Fira Code',monospace; font-size: 13px; }
+  .tui-titlebar { background: #1A1A1A; padding: 8px 16px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #333; }
+  .tui-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .tui-title { color: #666; font-size: 12px; margin-left: 8px; }
+  .tui-body { padding: 16px 20px; line-height: 1.6; }
+  .tui-green  { color: #4AF626; }
+  .tui-cyan   { color: #22D3EE; }
+  .tui-yellow { color: #FBBF24; }
+  .tui-purple { color: #A78BFA; }
+  .tui-white  { color: #E2E8F0; }
+  .tui-muted  { color: #666; }
+  .tui-red    { color: #F87171; }
+  .tui-box { border: 1px solid #2D3555; border-radius: 6px; padding: 10px 14px; margin: 8px 0; }
+  .tui-box-teal   { border-color: #2DD4BF; }
+  .tui-box-purple { border-color: #A78BFA; }
+  .tui-box-yellow { border-color: #FBBF24; }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="badge">Agentic AI System Design · Week 5 · Project Architecture</div>
+  <h1>Autonomous Coding Agent<br><span>Complete System Architecture</span></h1>
+  <p>Production-grade architecture for a Claude Code-style autonomous coding agent — from high-level system design through folder structure, library choices, CI/CD pipeline, terminal UI, and GitHub distribution. No code, all design.</p>
+  <div class="toc">
+    <a href="#s1">System Overview</a>
+    <a href="#s2">High-Level Architecture</a>
+    <a href="#s3">Component Design</a>
+    <a href="#s4">Agent Execution Model</a>
+    <a href="#s4b">Skills Layer</a>
+    <a href="#s4c">MCP & Tools Management</a>
+    <a href="#s5">Folder Structure</a>
+    <a href="#s6">Library Stack</a>
+    <a href="#s7">Terminal UI</a>
+    <a href="#s8">CI/CD Pipeline</a>
+    <a href="#s9">Distribution</a>
+    <a href="#s10">Scaling Layers</a>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ══════════════════════════════════════════════
+     S1 — SYSTEM OVERVIEW
+══════════════════════════════════════════════ -->
+<div class="section" id="s1">
+  <div class="section-header teal">
+    <span class="section-num num-teal">01</span>
+    <h2>What We're Building — The Design Philosophy</h2>
+  </div>
+  <div class="section-body">
+    <div class="prose">
+      <p>We are building <strong>EduCode Agent</strong> — an autonomous coding agent that runs locally, understands your codebase through RAG, decomposes tasks via a multi-agent supervisor, executes code safely in a sandbox, and evolves as the codebase grows. It ships as a <code>pip install educode-agent</code> CLI tool, just like Claude Code ships as <code>npm install -g @anthropic-ai/claude-code</code>.</p>
+      <p>The design is layered: the <strong>outer shell</strong> is the terminal UI and CLI (what users interact with). The <strong>middle layer</strong> is the agent orchestration (what thinks and plans). The <strong>inner core</strong> is the data layer (what the agent knows). Each layer is independently replaceable.</p>
+      <p>Every architectural decision from Week 1 through Week 4 is reflected here — multi-agent supervisor pattern, SQLite checkpointing, RAG with HNSW + semantic cache, HITL for destructive operations, token budget enforcement, observability-first design.</p>
+    </div>
+
+    <div class="callout teal">
+      <div class="icon">🎯</div>
+      <div class="content">
+        <div class="label">Design North Stars</div>
+        <p><strong>Local-first:</strong> runs entirely on the user's machine — no cloud infra required. <strong>Codebase-aware:</strong> RAG-indexed repo is the agent's primary knowledge source. <strong>Safe by default:</strong> destructive operations require explicit approval; code runs in sandbox. <strong>Observable:</strong> every decision is traced and attributable. <strong>Extensible:</strong> new tools and agents are plugin files, not code changes.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     S2 — HIGH-LEVEL ARCHITECTURE
+══════════════════════════════════════════════ -->
+<div class="section" id="s2">
+  <div class="section-header teal">
+    <span class="section-num num-teal">02</span>
+    <h2>High-Level System Architecture</h2>
+  </div>
+  <div class="section-body">
+
+    <div class="diagram-wrap">
+      <div class="diagram-label dl-teal">Full System Architecture — All Layers</div>
+      <pre>
+<span class="hl-muted">┌─────────────────────────────────────────────────────────────────────────────────┐
+│                                USER (Terminal)                                  │
+└────────────────────────────────────┬────────────────────────────────────────────┘</span>
+                                     │  <span class="hl-teal">CLI commands: init / chat / run / skill / mcp</span>
+<span class="hl-muted">┌────────────────────────────────────▼────────────────────────────────────────────┐
+│</span>                           <span class="hl-teal">CLI LAYER</span>  (Click + Rich + Textual)                   <span class="hl-muted">│
+│</span>  <span class="hl-muted">Command parsing │ Rich TUI panels │ Progress bars │ Streaming output display</span>   <span class="hl-muted">│
+└────────────────────────────────────┬────────────────────────────────────────────┘</span>
+                                     │  <span class="hl-yellow">task request + config</span>
+<span class="hl-muted">┌────────────────────────────────────▼────────────────────────────────────────────┐
+│</span>                    <span class="hl-yellow">SESSION MANAGER</span>  (thread_id, budget, context)               <span class="hl-muted">│
+│</span>    <span class="hl-muted">Creates thread_id │ loads SQLite history │ enforces token budget</span>              <span class="hl-muted">│
+└────────────────────────────────────┬────────────────────────────────────────────┘</span>
+                                     │
+              <span class="hl-muted">┌────────────────────────▼──────────────────────────┐</span>
+              <span class="hl-muted">│</span>          <span class="hl-pink">SKILLS LAYER</span>  (load / manage / create)   <span class="hl-muted">│</span>
+              <span class="hl-muted">│</span>  <span class="hl-muted">Reads skill YAMLs → injects system prompt + tools  │</span>
+              <span class="hl-muted">│</span>  <span class="hl-muted">into each agent before it runs                     │</span>
+              <span class="hl-muted">└────────────────────────┬──────────────────────────┘</span>
+                                       │  <span class="hl-purple">agent configs with skills applied</span>
+<span class="hl-muted">┌──────────────────────────────────────▼──────────────────────────────────────────┐
+│</span>              <span class="hl-purple">ORCHESTRATION LAYER</span>  (LangChain create_agent)                      <span class="hl-muted">│
+│</span>   <span class="hl-muted">Supervisor agent holds sub-agents as tools — subagent-as-tool pattern</span>         <span class="hl-muted">│
+│</span>                                                                                 <span class="hl-muted">│</span>
+<span class="hl-muted">│</span>   <span class="hl-teal">┌──────────┐</span>   <span class="hl-purple">┌──────────┐</span>   <span class="hl-cyan">┌──────────┐</span>   <span class="hl-green">┌──────────┐</span>   <span class="hl-orange">┌──────────┐</span>   <span class="hl-muted">│
+│</span>   <span class="hl-teal">│ PLANNER  │</span>   <span class="hl-purple">│  CODER   │</span>   <span class="hl-cyan">│ REVIEWER │</span>   <span class="hl-green">│  RUNNER  │</span>   <span class="hl-orange">│  FIXER   │</span>   <span class="hl-muted">│
+│</span>   <span class="hl-teal">│create_   │</span>   <span class="hl-purple">│create_   │</span>   <span class="hl-cyan">│create_   │</span>   <span class="hl-green">│create_   │</span>   <span class="hl-orange">│create_   │</span>   <span class="hl-muted">│
+│</span>   <span class="hl-teal">│agent()   │</span>   <span class="hl-purple">│agent()   │</span>   <span class="hl-cyan">│agent()   │</span>   <span class="hl-green">│agent()   │</span>   <span class="hl-orange">│agent()   │</span>   <span class="hl-muted">│
+│</span>   <span class="hl-teal">│wrapped as│</span>   <span class="hl-purple">│wrapped as│</span>   <span class="hl-cyan">│wrapped as│</span>   <span class="hl-green">│wrapped as│</span>   <span class="hl-orange">│wrapped as│</span>   <span class="hl-muted">│
+│</span>   <span class="hl-teal">│@tool     │</span>   <span class="hl-purple">│@tool     │</span>   <span class="hl-cyan">│@tool     │</span>   <span class="hl-green">│@tool     │</span>   <span class="hl-orange">│@tool     │</span>   <span class="hl-muted">│
+│</span>   <span class="hl-teal">└────┬─────┘</span>   <span class="hl-purple">└────┬─────┘</span>   <span class="hl-cyan">└────┬─────┘</span>   <span class="hl-green">└────┬─────┘</span>   <span class="hl-orange">└────┬─────┘</span>   <span class="hl-muted">│
+└────────┼──────────────┼──────────────┼──────────────┼──────────────┼────────────┘</span>
+         │              │  <span class="hl-muted">All agents call tools via the MCP + Tool Layer</span>  │
+<span class="hl-muted">┌────────▼──────────────▼──────────────▼──────────────▼──────────────▼────────────┐
+│</span>               <span class="hl-cyan">MCP &amp; TOOL LAYER</span>  (built-in tools + MCP server tools)              <span class="hl-muted">│
+│</span>                                                                                 <span class="hl-muted">│</span>
+<span class="hl-muted">│</span>  <span class="hl-cyan">Built-in:</span>  read_file  write_file  run_terminal  git_ops  web_search  list_dir  <span class="hl-muted">│</span>
+<span class="hl-muted">│</span>  <span class="hl-yellow">MCP tools:</span> github_mcp  jira_mcp  slack_mcp  custom_mcp  ...loaded dynamically  <span class="hl-muted">│</span>
+<span class="hl-muted">│</span>  <span class="hl-muted">MCPManager reads .educode/mcps.json → connects servers → wraps as @tool         │</span>
+<span class="hl-muted">└────────┬──────────────┬──────────────┬────────────────────────────────────────────┘</span>
+         │              │              │
+<span class="hl-muted">┌────────▼──────┐ ┌──────▼──────┐ ┌──────▼──────────────────────────────────────┐
+│</span> <span class="hl-teal">RAG SYSTEM</span>    <span class="hl-muted">│ │</span> <span class="hl-purple">MEMORY</span>      <span class="hl-muted">│ │</span>           <span class="hl-yellow">SECURITY LAYER</span>                         <span class="hl-muted">│
+│</span>               <span class="hl-muted">│ │</span>             <span class="hl-muted">│ │</span>  Input validation │ Sandbox │ HITL gates    <span class="hl-muted">│
+│</span> Qdrant HNSW   <span class="hl-muted">│ │</span> SQLite hist <span class="hl-muted">│ └──────────────────────────────────────────────┘</span>
+<span class="hl-muted">│</span> Semantic cache<span class="hl-muted">│ │</span> Episodic DB <span class="hl-muted">│</span>
+<span class="hl-muted">│</span> AST chunker   <span class="hl-muted">│ │</span> Semantic mem<span class="hl-muted">│</span>
+<span class="hl-muted">│</span> Blue-green idx<span class="hl-muted">│ │</span> Working mem <span class="hl-muted">│</span>
+<span class="hl-muted">└───────────────┘ └─────────────┘</span>
+         │                        <span class="hl-muted">All layers emit traces</span>
+<span class="hl-muted">┌────────▼────────────────────────────────────────────────────────────────────────┐
+│</span>                       <span class="hl-green">OBSERVABILITY LAYER</span>  (LangSmith + OTEL)                   <span class="hl-muted">│
+│</span>          <span class="hl-muted">Span traces │ Token cost tracking │ Per-session metrics │ LLM-as-judge</span>  <span class="hl-muted">│
+└─────────────────────────────────────────────────────────────────────────────────┘</span></pre>
+    </div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-label dl-purple">Data Flow — User Request Through the System</div>
+      <pre>
+ User types:  <span class="hl-teal">"add pagination to the /users endpoint"</span>
+
+  1. <span class="hl-teal">CLI Layer</span>       → parses command, creates session, renders Rich panel, streams output back
+  2. <span class="hl-yellow">Session Mgr</span>     → generates thread_id="sess_abc", loads SQLite checkpoint if resuming,
+                       checks token budget remaining, injects session context
+  3. <span class="hl-pink">Skills Layer</span>    → loads active skill ("coding_agent") — injects system prompt + allowed tools into each agent
+  4. <span class="hl-purple">Supervisor</span>      → create_agent() with [planner_tool, coder_tool, reviewer_tool, runner_tool] as its tool set
+  5. <span class="hl-teal">Planner agent</span>   → calls RAG to understand /users endpoint code, breaks task into:
+                       [a] read current endpoint, [b] understand pagination pattern,
+                       [c] write new code, [d] write tests, [e] run tests
+  6. <span class="hl-purple">Coder agent</span>     → calls read_file(routes/users.py), RAG query("pagination pattern"),
+                       generates new code + tests
+  7. <span class="hl-cyan">Reviewer agent</span>  → reviews generated code for logic errors, security issues, style
+                       → if issues: returns feedback to Coder, max 2 revision rounds
+  8. <span class="hl-yellow">HITL gate</span>       → approval_tool() called before any write — "Approve? [y/n/diff]"
+                       → user approves → write_file() executes via MCP & Tool Layer
+  9. <span class="hl-green">Runner agent</span>    → calls run_terminal("pytest tests/test_users.py -v") in sandbox
+                       → tests pass → done. Tests fail → Fixer agent activated
+ 10. <span class="hl-green">Observability</span>   → entire trace with all spans logged to LangSmith, cost attributed
+ 11. <span class="hl-teal">CLI Layer</span>       → renders final Rich panel: files changed, tests status, cost, time</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     S3 — COMPONENT DESIGN
+══════════════════════════════════════════════ -->
+<div class="section" id="s3">
+  <div class="section-header purple">
+    <span class="section-num num-purple">03</span>
+    <h2>Component Deep-Dive</h2>
+  </div>
+  <div class="section-body">
+
+    <h3 class="sub">Core Components — What Each Layer Does</h3>
+
+    <div class="comp-grid">
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--teal)">Layer 1 — CLI</div>
+        <h4>CLI & Terminal UI</h4>
+        <ul>
+          <li>Click command group: <code>init</code>, <code>chat</code>, <code>run</code>, <code>status</code>, <code>config</code></li>
+          <li><code>init</code> — index codebase into Qdrant, create <code>.educode/</code> config dir</li>
+          <li><code>chat</code> — interactive REPL with streaming output</li>
+          <li><code>run "task"</code> — autonomous one-shot task execution</li>
+          <li><code>status</code> — show active sessions, token usage, cost to date</li>
+          <li>Rich Live layout: left panel (agent thoughts), right panel (file diffs)</li>
+          <li>Streaming token-by-token output from agent using <code>stream_mode</code></li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--yellow)">Layer 2 — Session Manager</div>
+        <h4>Session Manager</h4>
+        <ul>
+          <li>Creates <code>thread_id</code> = <code>sha256(repo_path + timestamp)[:8]</code></li>
+          <li>Loads SQLite checkpoint if <code>thread_id</code> exists (resume interrupted tasks)</li>
+          <li>Tracks <strong>token budget</strong>: input + output per session</li>
+          <li>Enforces hard limits: kill agent if budget exceeded, save checkpoint first</li>
+          <li>Stores session metadata: start time, task description, files modified</li>
+          <li>Provides <code>session.cost_so_far()</code> to display in UI in real-time</li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--purple)">Layer 3 — Orchestration</div>
+        <h4>Supervisor + Sub-Agents (create_agent)</h4>
+        <ul>
+          <li>Supervisor = <code>create_agent(llm, tools=[planner_tool, coder_tool, reviewer_tool, runner_tool, fixer_tool])</code></li>
+          <li>Each sub-agent is a <code>create_agent()</code> instance wrapped as a <code>@tool</code> — <strong>subagent-as-tool pattern</strong></li>
+          <li>No LangGraph state machine — pure LangChain <code>AgentExecutor</code> with tool calling</li>
+          <li>Conversation history stored as messages list in <code>ConversationBufferMemory</code> backed by SQLite</li>
+          <li>Supervisor decides which sub-agent to call next based on LLM reasoning over messages</li>
+          <li>Revision guard: <code>revision_count</code> tracked in memory; supervisor escalates to HITL after 2 cycles</li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--cyan)">Layer 4 — MCP &amp; Tool Layer</div>
+        <h4>MCPManager + Built-in Tools</h4>
+        <ul>
+          <li><strong>Built-in tools</strong>: <code>@tool</code> decorated functions in <code>tools/</code> — always available</li>
+          <li><strong>MCP tools</strong>: loaded dynamically from MCP servers at agent startup — wrapped as <code>@tool</code></li>
+          <li><code>MCPManager</code> reads <code>.educode/mcps.json</code>, connects each server, harvests tool schemas</li>
+          <li><strong>Allowlist per agent role</strong>: Planner only gets <code>read_file</code>, <code>list_dir</code>; Runner gets <code>run_terminal</code></li>
+          <li>Destructive tools (<code>write_file</code>, <code>run_terminal</code>) → <code>approval_tool()</code> HITL gate before execution</li>
+          <li>Tool call audit: every call logged with agent name, args, result, duration</li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--teal)">Layer 5 — RAG System</div>
+        <h4>RAG Pipeline</h4>
+        <ul>
+          <li>Index: AST chunker (Tree-sitter) → OpenAI embeddings → Qdrant HNSW</li>
+          <li>Retrieval: semantic cache (Redis) → HNSW search → cross-encoder rerank → top-5 to LLM</li>
+          <li>Manifest: <code>.educode/rag_manifest.json</code> — hash-based incremental updates</li>
+          <li>Blue-green swap for large refactors — zero downtime reindex</li>
+          <li>Git hook: auto-updates index on every commit (background process)</li>
+          <li>Drift detector: scheduled every 30 min, alerts if drift &gt;5%</li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--purple)">Layer 6 — Memory</div>
+        <h4>4-Tier Memory Architecture</h4>
+        <ul>
+          <li><strong>Working memory</strong>: current context window — compressed at 80% capacity</li>
+          <li><strong>Episodic</strong>: SQLite table of past sessions — retrieved by semantic similarity</li>
+          <li><strong>Semantic</strong>: Qdrant collection of past task outcomes + learned patterns</li>
+          <li><strong>Procedural</strong>: tool definitions, agent configs — static but pluggable</li>
+          <li>Memory injection: at task start, retrieve relevant past sessions ("I've seen this pattern before")</li>
+          <li>Context budget: 20% system, 30% RAG context, 30% history, 20% output headroom</li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--yellow)">Layer 7 — Security</div>
+        <h4>Security & Safety Layer</h4>
+        <ul>
+          <li>Prompt injection scanner on all external content (files, search results) before injecting to context</li>
+          <li>Subprocess sandbox: <code>subprocess.run(..., env={}, cwd=tmp_dir, timeout=30)</code></li>
+          <li>Tool allowlist enforced per agent role — Reviewer cannot write files</li>
+          <li>HITL gates: <code>interrupt_before=["write_file", "run_terminal", "git_commit"]</code></li>
+          <li>Rate limiter: max 10 tool calls/min per session (prevents runaway loops)</li>
+          <li>Audit log: every tool call with args logged to <code>.educode/audit.log</code></li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--green)">Layer 8 — Observability</div>
+        <h4>Observability & Cost Tracking</h4>
+        <ul>
+          <li>LangSmith: full trace tree (supervisor → sub-agent → tool → LLM call → response)</li>
+          <li>Cost tracker: <code>input_tokens × price_in + output_tokens × price_out</code> per call</li>
+          <li>Session cost rolled up and displayed live in terminal UI</li>
+          <li>LLM-as-judge eval: after task completion, rate output quality (1-5) on rubric</li>
+          <li>Prometheus metrics endpoint (opt-in): latency, cost, success rate histograms</li>
+          <li>Datadog / Grafana compatible via OpenTelemetry export</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     S4 — AGENT EXECUTION MODEL
+══════════════════════════════════════════════ -->
+<div class="section" id="s4">
+  <div class="section-header cyan">
+    <span class="section-num num-cyan">04</span>
+    <h2>Agent Execution Model — create_agent + Subagent-as-Tool</h2>
+  </div>
+  <div class="section-body">
+
+    <div class="prose">
+      <p>Every agent in this system is created with <code>create_agent(llm, tools, prompt)</code> from <code>langchain.agents</code>. There is no LangGraph state machine — the supervisor's LLM decides which sub-agent to call next, based on the conversation history and the tool descriptions it sees. Sub-agents are just tools from the supervisor's perspective.</p>
+      <p>Conversation history is the shared state. Every agent call appends its input and output to the messages list stored in SQLite-backed memory. On resume, messages are loaded from SQLite and injected back into the agent — the agent picks up exactly where it left off without any special graph mechanics.</p>
+    </div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-label dl-cyan">create_agent Execution Model — How the Supervisor Orchestrates Sub-Agents</div>
+      <pre>
+  <span class="hl-yellow">STARTUP</span>
+  ├── SkillManager.load("coding_agent")  → loads system_prompt + tool allowlist
+  ├── MCPManager.connect_all()           → loads MCP server tools into tool registry
+  ├── SQLiteMemory.load(thread_id)       → restores message history if session exists
+  └── Each sub-agent created:  create_agent(llm, tools=allowed_tools, prompt=skill_prompt)
+
+  <span class="hl-muted">─────────────────────────────────────────────────────────────────</span>
+
+  <span class="hl-purple">SUPERVISOR AGENT</span>  =  create_agent(
+      llm    = ChatOpenAI(model="gpt-4o"),
+      tools  = [planner_tool, coder_tool, reviewer_tool, runner_tool, fixer_tool,
+                approval_tool],            <span class="hl-muted">← HITL is just a tool the supervisor calls</span>
+      prompt = supervisor_system_prompt    <span class="hl-muted">← injected by SkillManager</span>
+  )
+  memory = SQLiteConversationMemory(db_path=".educode/sessions.db", thread_id=...)
+
+  <span class="hl-muted">─────────────────────────────────────────────────────────────────</span>
+
+  <span class="hl-purple">EACH SUB-AGENT IS A @tool:</span>
+
+  @tool("planner")
+  def planner_tool(task: str) -> str:
+      agent = create_agent(llm, tools=[read_file, list_dir, rag_search], prompt=planner_prompt)
+      return agent.invoke({"input": task})["output"]
+
+  @tool("coder")
+  def coder_tool(instructions: str) -> str:
+      agent = create_agent(llm, tools=[read_file, rag_search, write_file_staged], prompt=coder_prompt)
+      return agent.invoke({"input": instructions})["output"]
+  <span class="hl-muted"># write_file_staged stages changes — approval_tool() must be called before committing</span>
+
+  @tool("reviewer")
+  def reviewer_tool(code_summary: str) -> str:
+      agent = create_agent(llm, tools=[read_file, rag_search], prompt=reviewer_prompt)
+      return agent.invoke({"input": code_summary})["output"]
+
+  @tool("runner")
+  def runner_tool(command: str) -> str:
+      agent = create_agent(llm, tools=[run_terminal, read_file], prompt=runner_prompt)
+      return agent.invoke({"input": command})["output"]
+
+  @tool("approval_tool")
+  def approval_tool(summary: str) -> str:
+      <span class="hl-muted">"""Pause execution and ask user for approval before writing files."""</span>
+      answer = input(f"⚠ Approval required:\n{summary}\nApprove? [y/n/diff]: ")
+      save_checkpoint(thread_id, memory.messages)   <span class="hl-muted">← persist to SQLite before blocking</span>
+      if answer == "diff": show_staged_diff(); answer = input("Approve? [y/n]: ")
+      return "approved" if answer.strip().lower() == "y" else "rejected"
+
+  <span class="hl-muted">─────────────────────────────────────────────────────────────────</span>
+
+  <span class="hl-teal">EXECUTION LOOP</span>  (supervisor.invoke called once per story)
+
+  User:       "add pagination to /users endpoint"
+  Supervisor: → calls planner_tool("add pagination to /users endpoint")
+  Planner:    → reads files, returns plan as string
+  Supervisor: → calls coder_tool("Implement pagination: step 1 - modify route...")
+  Coder:      → stages changes, returns "staged: routes/users.py +24 lines"
+  Supervisor: → calls approval_tool("About to write routes/users.py (+24 lines)")
+  Approval:   → user types "y" → returns "approved" → checkpoint saved
+  Supervisor: → calls runner_tool("pytest tests/test_users.py -v")
+  Runner:     → runs tests in sandbox → returns "12 passed in 1.4s"
+  Supervisor: → task complete, returns final summary
+
+  <span class="hl-muted">─────────────────────────────────────────────────────────────────</span>
+
+  <span class="hl-yellow">MEMORY PERSISTENCE</span>  (how resume works without LangGraph)
+
+  After every supervisor tool call:
+    memory.save_context(inputs, outputs)     <span class="hl-muted">← appends to SQLiteConversationMemory</span>
+    save_checkpoint(thread_id, messages)     <span class="hl-muted">← writes to .educode/sessions.db</span>
+
+  On resume (Ctrl+C then re-run):
+    messages = load_checkpoint(thread_id)   <span class="hl-muted">← reads back from SQLite</span>
+    supervisor.invoke({"input": task,        <span class="hl-muted">← agent sees full history, continues</span>
+                       "chat_history": messages})</pre>
+    </div>
+
+    <div class="callout purple">
+      <div class="icon">🔁</div>
+      <div class="content">
+        <div class="label">Revision Loop Guard — Tracked in Memory, Not Graph State</div>
+        <p>Without a state machine, the revision count is tracked in the messages themselves. The supervisor's system prompt includes: <em>"If you have called coder_tool and reviewer_tool back-to-back more than twice without resolution, call approval_tool with a summary of the conflict and ask the user for guidance."</em> The supervisor counts these by scanning message history. No separate state object required.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     S4b — SKILLS LAYER
+══════════════════════════════════════════════ -->
+<div class="section" id="s4b">
+  <div class="section-header" style="background: linear-gradient(90deg, rgba(244,114,182,0.09) 0%, transparent 100%); border-bottom: 1px solid var(--border);">
+    <span class="section-num" style="background: var(--pink); color: #0A0D14;">04b</span>
+    <h2>Skills Layer — Loading, Managing & Creating Agent Skills</h2>
+  </div>
+  <div class="section-body">
+
+    <div class="prose">
+      <p>A <strong>skill</strong> is a reusable bundle of: a system prompt, a tool allowlist, optional config overrides (model, temperature, max_tokens), and metadata. Skills are YAML files. When a skill is loaded, it configures the agent before it runs — no code changes required to switch an agent's behaviour or capability set.</p>
+      <p>Skills exist at two levels: <strong>built-in skills</strong> (shipped with the package, in <code>src/educode_agent/builtin_skills/</code>) and <strong>user skills</strong> (created by the user, stored in <code>~/.educode/skills/</code>). User skills override built-in ones with the same name. This is how users extend and customise the agent without touching the source code.</p>
+    </div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-label dl-teal">Skill YAML Structure + How SkillManager Applies It</div>
+      <pre>
+  <span class="hl-muted"># ~/.educode/skills/django_expert.yaml</span>
+
+  <span class="hl-teal">name</span>:         django_expert
+  <span class="hl-teal">description</span>:  Expert Django coding assistant — knows ORM, CBVs, DRF
+  <span class="hl-teal">version</span>:      1.0.0
+  <span class="hl-teal">author</span>:       user
+
+  <span class="hl-teal">system_prompt</span>: |
+    You are an expert Django developer. Follow these conventions:
+    - Use class-based views (CBVs) unless the task is trivially simple
+    - Always write tests using pytest-django
+    - Follow Django REST Framework patterns for API endpoints
+    - Use select_related / prefetch_related to avoid N+1 queries
+    - Migrations must be generated and reviewed before any schema change
+
+  <span class="hl-teal">tool_allowlist</span>:              <span class="hl-muted">← tools this skill permits (null = all built-in tools)</span>
+    - read_file
+    - write_file
+    - run_terminal
+    - git_ops
+    - rag_search
+    - web_search
+    - approval_tool
+
+  <span class="hl-teal">mcp_requirements</span>:           <span class="hl-muted">← MCPs this skill needs — auto-prompted to install if missing</span>
+    - github_mcp
+
+  <span class="hl-teal">model_overrides</span>:
+    <span class="hl-teal">coder</span>:    gpt-4o          <span class="hl-muted">← coder agent gets gpt-4o</span>
+    <span class="hl-teal">reviewer</span>: gpt-4o-mini     <span class="hl-muted">← reviewer is cheaper</span>
+    <span class="hl-teal">planner</span>:  gpt-4o
+
+  <span class="hl-teal">context_injections</span>:         <span class="hl-muted">← extra context always prepended to RAG results</span>
+    - <span class="hl-green">"DJANGO_SETTINGS: Use settings.py in config/ directory"</span>
+    - <span class="hl-green">"REPO_STRUCTURE: Models in app/models/, views in app/views/"</span>
+
+  <span class="hl-muted">──────────────────────────────────────────────────────────────</span>
+
+  <span class="hl-purple">HOW SkillManager APPLIES THIS:</span>
+
+  skill = SkillManager.load("django_expert")
+
+  planner_prompt  = build_prompt(base_planner_prompt,  skill.system_prompt, skill.context_injections)
+  planner_tools   = ToolRegistry.filter(skill.tool_allowlist, agent_role="planner")
+  planner_llm     = ChatOpenAI(model=skill.model_overrides.get("planner", default_model))
+  planner_agent   = create_agent(planner_llm, planner_tools, planner_prompt)
+
+  <span class="hl-muted"># Same pattern for coder, reviewer, runner, fixer</span>
+  <span class="hl-muted"># Skill is applied BEFORE agents are constructed — at session init time</span></pre>
+    </div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-label dl-purple">SkillManager — Full Responsibility Map</div>
+      <pre>
+  <span class="hl-pink">SkillManager</span>  (src/educode_agent/skills/manager.py)
+  │
+  ├── <span class="hl-teal">load(name)</span>          → finds skill YAML (user skills override built-ins)
+  │                          → validates schema with Pydantic
+  │                          → checks mcp_requirements, prompts to install missing MCPs
+  │                          → returns Skill dataclass
+  │
+  ├── <span class="hl-teal">list()</span>              → scans builtin_skills/ + ~/.educode/skills/
+  │                          → returns [{name, description, version, source: builtin|user}]
+  │
+  ├── <span class="hl-teal">create(name)</span>         → opens skill template in $EDITOR (or Rich form if no editor)
+  │                          → validates on save → writes to ~/.educode/skills/{name}.yaml
+  │
+  ├── <span class="hl-teal">edit(name)</span>           → opens existing skill YAML in $EDITOR
+  │                          → re-validates on save
+  │
+  ├── <span class="hl-teal">delete(name)</span>         → removes from ~/.educode/skills/ (cannot delete built-ins)
+  │
+  ├── <span class="hl-teal">activate(name)</span>       → writes active_skill to .educode/config.yaml
+  │                          → next `educode run` will load this skill
+  │
+  └── <span class="hl-teal">export(name, path)</span>   → copies skill YAML to path (for sharing with team)</pre>
+    </div>
+
+    <div class="comp-grid">
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--pink)">Built-in Skills (shipped with package)</div>
+        <h4>Default Skill Catalogue</h4>
+        <ul>
+          <li><code>coding_agent</code> — general purpose coding assistant (default)</li>
+          <li><code>django_expert</code> — Django/DRF conventions, pytest-django, migrations</li>
+          <li><code>fastapi_expert</code> — FastAPI, Pydantic, async patterns, SQLAlchemy</li>
+          <li><code>code_reviewer</code> — review-only skill, no write tools, strict output format</li>
+          <li><code>test_writer</code> — specialised in writing tests, high coverage targets</li>
+          <li><code>refactor</code> — safe refactoring: reads first, no net-new features, must pass existing tests</li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--pink)">CLI Commands — Skills Management</div>
+        <h4>educode skill ...</h4>
+        <ul>
+          <li><code>educode skill list</code> — show all skills (built-in + user), active one highlighted</li>
+          <li><code>educode skill create django_v2</code> — scaffold new skill YAML, open in editor</li>
+          <li><code>educode skill edit django_expert</code> — edit existing user skill</li>
+          <li><code>educode skill activate django_expert</code> — set as active for this project</li>
+          <li><code>educode skill export django_expert ./shared/</code> — share with team</li>
+          <li><code>educode run --skill django_expert "..."</code> — one-off skill override per run</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     S4c — MCP & TOOLS MANAGEMENT
+══════════════════════════════════════════════ -->
+<div class="section" id="s4c">
+  <div class="section-header" style="background: linear-gradient(90deg, rgba(34,211,238,0.09) 0%, transparent 100%); border-bottom: 1px solid var(--border);">
+    <span class="section-num" style="background: var(--cyan); color: #0A0D14;">04c</span>
+    <h2>MCP & Tools Management — Dynamic Tool Loading</h2>
+  </div>
+  <div class="section-body">
+
+    <div class="prose">
+      <p>The tool layer has two kinds of tools: <strong>built-in tools</strong> (coded in the package, always present) and <strong>MCP tools</strong> (provided by external MCP servers, loaded at runtime). MCPs follow the Model Context Protocol — each MCP server exposes a list of tools with JSON schemas, and the <code>MCPManager</code> wraps every discovered tool as a LangChain <code>@tool</code> automatically.</p>
+      <p>Users can add or remove MCPs via CLI or by editing <code>.educode/mcps.json</code> directly. Code can also register tools programmatically — this is how the test suite injects mock tools and how plugins extend the agent.</p>
+    </div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-label dl-cyan">mcps.json + MCPManager — How Tools Are Loaded at Startup</div>
+      <pre>
+  <span class="hl-muted"># .educode/mcps.json  (per-project, committed to git for team consistency)</span>
+  {
+    <span class="hl-teal">"mcps"</span>: [
+      {
+        <span class="hl-teal">"name"</span>:    <span class="hl-green">"github_mcp"</span>,
+        <span class="hl-teal">"command"</span>: <span class="hl-green">"npx @modelcontextprotocol/server-github"</span>,
+        <span class="hl-teal">"env"</span>:     { <span class="hl-teal">"GITHUB_TOKEN"</span>: <span class="hl-green">"${GITHUB_TOKEN}"</span> },   <span class="hl-muted">← env var reference</span>
+        <span class="hl-teal">"enabled"</span>: <span class="hl-yellow">true</span>,
+        <span class="hl-teal">"agent_allowlist"</span>: [<span class="hl-green">"coder"</span>, <span class="hl-green">"runner"</span>]  <span class="hl-muted">← which agents can use these tools</span>
+      },
+      {
+        <span class="hl-teal">"name"</span>:    <span class="hl-green">"jira_mcp"</span>,
+        <span class="hl-teal">"command"</span>: <span class="hl-green">"python -m educode_mcps.jira"</span>,
+        <span class="hl-teal">"env"</span>:     { <span class="hl-teal">"JIRA_URL"</span>: <span class="hl-green">"${JIRA_URL}"</span>, <span class="hl-teal">"JIRA_TOKEN"</span>: <span class="hl-green">"${JIRA_TOKEN}"</span> },
+        <span class="hl-teal">"enabled"</span>: <span class="hl-yellow">true</span>,
+        <span class="hl-teal">"agent_allowlist"</span>: [<span class="hl-green">"planner"</span>]
+      },
+      {
+        <span class="hl-teal">"name"</span>:    <span class="hl-green">"slack_mcp"</span>,
+        <span class="hl-teal">"command"</span>: <span class="hl-green">"npx @modelcontextprotocol/server-slack"</span>,
+        <span class="hl-teal">"enabled"</span>: <span class="hl-yellow">false</span>   <span class="hl-muted">← disabled — won't be loaded at startup</span>
+      }
+    ]
+  }
+
+  <span class="hl-muted">──────────────────────────────────────────────────────────────</span>
+
+  <span class="hl-cyan">MCPManager.connect_all()</span>  ← called once at session init
+
+  for mcp_config in mcps.json:
+      if not mcp_config.enabled: continue
+      process = subprocess.Popen(mcp_config.command, ...)   <span class="hl-muted">← starts MCP server process</span>
+      client  = MCPClient(stdin=process.stdin, stdout=process.stdout)
+      tools   = client.list_tools()                         <span class="hl-muted">← MCP protocol: tools/list</span>
+      for tool_schema in tools:
+          lc_tool = mcp_schema_to_langchain_tool(tool_schema, client)
+          ToolRegistry.register(lc_tool, source=mcp_config.name,
+                                agent_allowlist=mcp_config.agent_allowlist)</pre>
+    </div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-label dl-purple">ToolRegistry — Unified View of All Available Tools</div>
+      <pre>
+  <span class="hl-purple">ToolRegistry</span>  (src/educode_agent/tools/registry.py)
+
+  After startup, registry holds:
+  ┌─────────────────────────────────────────────────────────────────┐
+  │ Tool name          │ Source       │ Agent allowlist             │
+  ├─────────────────────────────────────────────────────────────────┤
+  │ read_file          │ built-in     │ all                         │
+  │ write_file         │ built-in     │ coder (+ approval gate)     │
+  │ list_dir           │ built-in     │ all                         │
+  │ run_terminal       │ built-in     │ runner, fixer               │
+  │ rag_search         │ built-in     │ all                         │
+  │ git_ops            │ built-in     │ coder, runner               │
+  │ web_search         │ built-in     │ all                         │
+  │ approval_tool      │ built-in     │ supervisor only             │
+  │ github_create_pr   │ github_mcp   │ coder, runner               │
+  │ github_get_issue   │ github_mcp   │ coder, runner               │
+  │ jira_get_stories   │ jira_mcp     │ planner                     │
+  │ jira_update_status │ jira_mcp     │ planner                     │
+  └─────────────────────────────────────────────────────────────────┘
+
+  <span class="hl-teal">ToolRegistry.for_agent("planner")</span>  → returns only tools planner is allowed
+  <span class="hl-teal">ToolRegistry.for_agent("coder")</span>    → returns coder's allowed tools
+  <span class="hl-teal">ToolRegistry.all()</span>                → full list (used by supervisor)</pre>
+    </div>
+
+    <div class="comp-grid">
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--cyan)">CLI — Adding MCPs</div>
+        <h4>educode mcp ...</h4>
+        <ul>
+          <li><code>educode mcp list</code> — show all MCPs, their status (enabled/disabled), and what tools they provide</li>
+          <li><code>educode mcp add github</code> — installs <code>@modelcontextprotocol/server-github</code>, adds entry to mcps.json, prompts for env vars</li>
+          <li><code>educode mcp remove github_mcp</code> — removes entry from mcps.json, unregisters tools</li>
+          <li><code>educode mcp enable slack_mcp</code> / <code>disable slack_mcp</code> — toggle without removing</li>
+          <li><code>educode mcp test github_mcp</code> — starts server, runs tools/list, shows discovered tools</li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--cyan)">Programmatic Tool Registration</div>
+        <h4>Adding Tools in Code</h4>
+        <ul>
+          <li>Any <code>@tool</code> decorated function can be registered: <code>ToolRegistry.register(my_tool, agent_allowlist=["coder"])</code></li>
+          <li>Test suite injects mock tools: <code>ToolRegistry.register(mock_write_file, override=True)</code></li>
+          <li>Plugin pattern: <code>~/.educode/plugins/my_plugin.py</code> — auto-loaded at startup if present, any tools it registers are added to the registry</li>
+          <li>Tool deregistration: <code>ToolRegistry.deregister("tool_name")</code> — useful for disabling tools in restricted environments</li>
+          <li>Tool inspection: <code>ToolRegistry.describe("github_create_pr")</code> — prints full schema</li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--cyan)">Custom MCP Server — Writing Your Own</div>
+        <h4>Making a Custom MCP</h4>
+        <ul>
+          <li>Any process that speaks the MCP protocol over stdin/stdout is a valid MCP server</li>
+          <li>Use <code>mcp</code> Python package: <code>pip install mcp</code></li>
+          <li>Define tools with <code>@mcp.tool()</code> decorator — schema auto-generated from type hints</li>
+          <li>Example: a custom MCP that wraps your internal CI API, Confluence docs, or internal package registry</li>
+          <li>Add to <code>mcps.json</code> with <code>"command": "python my_custom_mcp.py"</code> — MCPManager handles the rest</li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--cyan)">Tool Safety — Approval Gates</div>
+        <h4>Which Tools Need Approval</h4>
+        <ul>
+          <li><strong>Read tools</strong> (read_file, list_dir, rag_search, git_diff) — no approval, silent</li>
+          <li><strong>Write tools</strong> (write_file, git_commit) — approval_tool() called first, changes staged until approved</li>
+          <li><strong>Exec tools</strong> (run_terminal) — always approval gate + sandbox; command shown before running</li>
+          <li><strong>Network tools from MCP</strong> (github_create_pr, jira_update_status) — approval gate, shows what will be sent</li>
+          <li>Approval bypass flag <code>--auto-approve</code> exists for CI environments — requires explicit opt-in</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     S5 — FOLDER STRUCTURE
+══════════════════════════════════════════════ -->
+<div class="section" id="s5">
+  <div class="section-header orange">
+    <span class="section-num num-orange">05</span>
+    <h2>Folder & Code Structure</h2>
+  </div>
+  <div class="section-body">
+
+    <div class="callout info">
+      <div class="icon">📁</div>
+      <div class="content">
+        <div class="label">Project Layout Philosophy</div>
+        <p>Uses the <strong>src layout</strong> — source code lives under <code>src/</code>. This prevents accidental imports of the local directory instead of the installed package, and is the standard for pip-installable tools. The package name is <code>educode_agent</code> (underscores); the CLI command is <code>educode</code> (short, clean).</p>
+      </div>
+    </div>
+
+    <div class="tree-wrap">
+      <pre><span class="t-dir">educode-agent/</span>                           <span class="t-comment">← git repo root</span>
+<span class="t-branch">│</span>
+<span class="t-branch">├── </span><span class="t-dir">src/</span>
+<span class="t-branch">│   └── </span><span class="t-dir">educode_agent/</span>                   <span class="t-comment">← installable package</span>
+<span class="t-branch">│       ├── </span><span class="t-py">__init__.py</span>                  <span class="t-comment">← version, package metadata</span>
+<span class="t-branch">│       ├── </span><span class="t-py">main.py</span>                      <span class="t-comment">← entry_point: educode.main:app</span>
+<span class="t-branch">│       │</span>
+<span class="t-branch">│       ├── </span><span class="t-dir">cli/</span>                         <span class="t-comment">← everything user-facing</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">app.py</span>                   <span class="t-comment">← Click group, global options (--verbose, --model)</span>
+<span class="t-branch">│       │   ├── </span><span class="t-dir">commands/</span>
+<span class="t-branch">│       │   │   ├── </span><span class="t-py">init.py</span>              <span class="t-comment">← educode init → indexes codebase</span>
+<span class="t-branch">│       │   │   ├── </span><span class="t-py">chat.py</span>              <span class="t-comment">← educode chat → interactive REPL</span>
+<span class="t-branch">│       │   │   ├── </span><span class="t-py">run.py</span>               <span class="t-comment">← educode run "add pagination" → one-shot</span>
+<span class="t-branch">│       │   │   ├── </span><span class="t-py">status.py</span>            <span class="t-comment">← educode status → active sessions, cost</span>
+<span class="t-branch">│       │   │   └── </span><span class="t-py">config.py</span>            <span class="t-comment">← educode config set model=gpt-4o</span>
+<span class="t-branch">│       │   └── </span><span class="t-dir">ui/</span>
+<span class="t-branch">│       │       ├── </span><span class="t-py">theme.py</span>             <span class="t-comment">← Rich theme: colors, styles, icons</span>
+<span class="t-branch">│       │       ├── </span><span class="t-py">panels.py</span>            <span class="t-comment">← reusable Rich panels (agent thoughts, diffs, cost)</span>
+<span class="t-branch">│       │       ├── </span><span class="t-py">progress.py</span>          <span class="t-comment">← spinner + progress bars for indexing/running</span>
+<span class="t-branch">│       │       └── </span><span class="t-py">layout.py</span>            <span class="t-comment">← Textual Layout class for chat mode (split panels)</span>
+<span class="t-branch">│       │</span>
+<span class="t-branch">│       ├── </span><span class="t-dir">agents/</span>                      <span class="t-comment">← one file per agent, all use create_agent()</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">base.py</span>                  <span class="t-comment">← build_agent(): create_agent + SQLiteMemory + skill injection</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">supervisor.py</span>            <span class="t-comment">← supervisor create_agent with sub-agents as @tools</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">planner.py</span>               <span class="t-comment">← task decomposition, RAG-informed, structured output</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">coder.py</span>                 <span class="t-comment">← code generation, uses read_file + rag_search + write_file_staged</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">reviewer.py</span>              <span class="t-comment">← code review, read-only tools, returns structured feedback</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">runner.py</span>                <span class="t-comment">← test/lint execution in sandbox</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">fixer.py</span>                 <span class="t-comment">← error diagnosis + patch generation</span>
+<span class="t-branch">│       │   └── </span><span class="t-py">executor.py</span>              <span class="t-comment">← StoryExecutor: long-running task loop + SIGINT handler</span>
+<span class="t-branch">│       │</span>
+<span class="t-branch">│       ├── </span><span class="t-dir">skills/</span>                      <span class="t-comment">← Skills layer</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">manager.py</span>               <span class="t-comment">← SkillManager: load/list/create/edit/activate</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">models.py</span>                <span class="t-comment">← Skill Pydantic model: system_prompt, tool_allowlist, overrides</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">validator.py</span>             <span class="t-comment">← validates skill YAML schema on load/save</span>
+<span class="t-branch">│       │   └── </span><span class="t-dir">builtin/</span>                 <span class="t-comment">← built-in skill YAMLs (shipped with package)</span>
+<span class="t-branch">│       │       ├── </span><span class="t-cfg">coding_agent.yaml</span>    <span class="t-comment">← default general-purpose skill</span>
+<span class="t-branch">│       │       ├── </span><span class="t-cfg">django_expert.yaml</span>   <span class="t-comment">← Django/DRF specialist</span>
+<span class="t-branch">│       │       ├── </span><span class="t-cfg">fastapi_expert.yaml</span>  <span class="t-comment">← FastAPI specialist</span>
+<span class="t-branch">│       │       ├── </span><span class="t-cfg">code_reviewer.yaml</span>   <span class="t-comment">← review-only, no write tools</span>
+<span class="t-branch">│       │       ├── </span><span class="t-cfg">test_writer.yaml</span>     <span class="t-comment">← specialised test generation</span>
+<span class="t-branch">│       │       └── </span><span class="t-cfg">refactor.yaml</span>        <span class="t-comment">← safe refactoring, no net-new features</span>
+<span class="t-branch">│       │</span>
+<span class="t-branch">│       ├── </span><span class="t-dir">mcp/</span>                         <span class="t-comment">← MCP management layer</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">manager.py</span>               <span class="t-comment">← MCPManager: connect_all(), load tools from servers</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">client.py</span>                <span class="t-comment">← MCPClient: stdin/stdout MCP protocol over subprocess</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">adapters.py</span>              <span class="t-comment">← mcp_schema_to_langchain_tool() conversion</span>
+<span class="t-branch">│       │   └── </span><span class="t-py">registry_bridge.py</span>       <span class="t-comment">← feeds discovered MCP tools into ToolRegistry</span>
+<span class="t-branch">│       │</span>
+<span class="t-branch">│       ├── </span><span class="t-dir">tools/</span>                       <span class="t-comment">← built-in @tool decorated functions</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">registry.py</span>              <span class="t-comment">← ToolRegistry: register/deregister, for_agent(role) filter</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">file_ops.py</span>              <span class="t-comment">← read_file, write_file_staged, commit_staged, list_dir</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">terminal.py</span>              <span class="t-comment">← run_terminal (sandboxed subprocess)</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">git_ops.py</span>               <span class="t-comment">← git_diff, git_commit, git_branch, git_log</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">search.py</span>                <span class="t-comment">← web_search (Tavily)</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">approval.py</span>              <span class="t-comment">← approval_tool(): HITL gate, saves SQLite checkpoint before blocking</span>
+<span class="t-branch">│       │   └── </span><span class="t-py">code_analysis.py</span>         <span class="t-comment">← ast_parse, find_function, get_imports</span>
+<span class="t-branch">│       │</span>
+<span class="t-branch">│       ├── </span><span class="t-dir">rag/</span>                         <span class="t-comment">← full RAG pipeline</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">indexer.py</span>               <span class="t-comment">← orchestrates full / incremental index build</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">chunker.py</span>               <span class="t-comment">← AST chunker (Tree-sitter), chunk metadata</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">embedder.py</span>              <span class="t-comment">← OpenAI text-embedding-3-small wrapper + batching</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">retriever.py</span>             <span class="t-comment">← query → cache → HNSW → rerank → top-k</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">cache.py</span>                 <span class="t-comment">← semantic cache (Redis or in-memory fallback)</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">manifest.py</span>              <span class="t-comment">← .educode/rag_manifest.json — change tracking</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">blue_green.py</span>            <span class="t-comment">← zero-downtime index swap</span>
+<span class="t-branch">│       │   └── </span><span class="t-py">drift_detector.py</span>        <span class="t-comment">← scheduled stale file detection</span>
+<span class="t-branch">│       │</span>
+<span class="t-branch">│       ├── </span><span class="t-dir">memory/</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">manager.py</span>               <span class="t-comment">← MemoryManager: orchestrates all 4 tiers</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">sqlite_memory.py</span>         <span class="t-comment">← SQLiteConversationMemory: persists messages, load_checkpoint/save_checkpoint</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">episodic.py</span>              <span class="t-comment">← SQLite table of past sessions, retrieval</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">semantic.py</span>              <span class="t-comment">← Qdrant collection: learned patterns</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">working.py</span>               <span class="t-comment">← context budget tracker, compression trigger</span>
+<span class="t-branch">│       │   └── </span><span class="t-py">compressor.py</span>            <span class="t-comment">← summarize old messages at 80% context capacity</span>
+<span class="t-branch">│       │</span>
+<span class="t-branch">│       ├── </span><span class="t-dir">tasks/</span>                       <span class="t-comment">← long-running task / story tracking</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">manifest_manager.py</span>      <span class="t-comment">← ManifestManager: CRUD on task manifests, atomic writes</span>
+<span class="t-branch">│       │   └── </span><span class="t-py">models.py</span>                <span class="t-comment">← Pydantic: Manifest, Story, StoryStatus, StoryResult</span>
+<span class="t-branch">│       │</span>
+<span class="t-branch">│       ├── </span><span class="t-dir">security/</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">input_validator.py</span>       <span class="t-comment">← prompt injection detection on external content</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">sandbox.py</span>               <span class="t-comment">← subprocess isolation config</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">rate_limiter.py</span>          <span class="t-comment">← token bucket, per-session tool call limits</span>
+<span class="t-branch">│       │   └── </span><span class="t-py">permissions.py</span>           <span class="t-comment">← PermissionModel: maps agent roles to allowed tools</span>
+<span class="t-branch">│       │</span>
+<span class="t-branch">│       ├── </span><span class="t-dir">observability/</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">tracer.py</span>                <span class="t-comment">← LangSmith setup, OTEL trace export</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">cost_tracker.py</span>          <span class="t-comment">← per-call cost, session rollup, budget guard</span>
+<span class="t-branch">│       │   ├── </span><span class="t-py">metrics.py</span>               <span class="t-comment">← Prometheus counters/histograms (opt-in)</span>
+<span class="t-branch">│       │   └── </span><span class="t-py">evaluator.py</span>             <span class="t-comment">← LLM-as-judge: score output quality post-run</span>
+<span class="t-branch">│       │</span>
+<span class="t-branch">│       └── </span><span class="t-dir">config/</span>
+<span class="t-branch">│           ├── </span><span class="t-py">settings.py</span>              <span class="t-comment">← Pydantic BaseSettings, reads .env + .educode/config.yaml</span>
+<span class="t-branch">│           └── </span><span class="t-py">defaults.py</span>              <span class="t-comment">← default model, budgets, HNSW params</span>
+<span class="t-branch">│</span>
+<span class="t-branch">├── </span><span class="t-dir">tests/</span>
+<span class="t-branch">│   ├── </span><span class="t-dir">unit/</span>                            <span class="t-comment">← test each module in isolation (mocked LLM)</span>
+<span class="t-branch">│   │   ├── </span><span class="t-test">test_chunker.py</span>              <span class="t-comment">← AST chunker correctness</span>
+<span class="t-branch">│   │   ├── </span><span class="t-test">test_retriever.py</span>            <span class="t-comment">← cache hit/miss, reranking</span>
+<span class="t-branch">│   │   ├── </span><span class="t-test">test_cost_tracker.py</span>         <span class="t-comment">← budget enforcement</span>
+<span class="t-branch">│   │   └── </span><span class="t-test">test_sandbox.py</span>              <span class="t-comment">← subprocess isolation</span>
+<span class="t-branch">│   ├── </span><span class="t-dir">integration/</span>                     <span class="t-comment">← agent boundary tests (mock tools, real graphs)</span>
+<span class="t-branch">│   │   ├── </span><span class="t-test">test_supervisor_flow.py</span>      <span class="t-comment">← full graph, mocked LLM responses</span>
+<span class="t-branch">│   │   └── </span><span class="t-test">test_hitl_approval.py</span>        <span class="t-comment">← interrupt + resume cycle</span>
+<span class="t-branch">│   └── </span><span class="t-dir">evals/</span>                           <span class="t-comment">← golden dataset eval suite</span>
+<span class="t-branch">│       ├── </span><span class="t-test">golden_tasks.json</span>            <span class="t-comment">← 50 real task → expected outcome pairs</span>
+<span class="t-branch">│       └── </span><span class="t-test">run_evals.py</span>                 <span class="t-comment">← LangSmith eval runner</span>
+<span class="t-branch">│</span>
+<span class="t-branch">├── </span><span class="t-dir">.github/</span>
+<span class="t-branch">│   └── </span><span class="t-dir">workflows/</span>
+<span class="t-branch">│       ├── </span><span class="t-ci">ci.yml</span>                       <span class="t-comment">← lint + test on every PR</span>
+<span class="t-branch">│       ├── </span><span class="t-ci">release.yml</span>                  <span class="t-comment">← publish to PyPI on git tag</span>
+<span class="t-branch">│       └── </span><span class="t-ci">evals.yml</span>                    <span class="t-comment">← run golden eval suite nightly</span>
+<span class="t-branch">│</span>
+<span class="t-branch">├── </span><span class="t-dir">scripts/</span>
+<span class="t-branch">│   ├── </span><span class="t-py">install_git_hook.sh</span>              <span class="t-comment">← installs post-commit hook for RAG auto-update</span>
+<span class="t-branch">│   └── </span><span class="t-py">update_rag_index.py</span>              <span class="t-comment">← called by git hook, background indexer</span>
+<span class="t-branch">│</span>
+<span class="t-branch">├── </span><span class="t-cfg">pyproject.toml</span>                       <span class="t-comment">← build config, dependencies, CLI entry points</span>
+<span class="t-branch">├── </span><span class="t-cfg">.env.example</span>                         <span class="t-comment">← OPENAI_API_KEY, LANGCHAIN_API_KEY, QDRANT_URL</span>
+<span class="t-branch">├── </span><span class="t-cfg">Dockerfile</span>                           <span class="t-comment">← for containerized / team deployment</span>
+<span class="t-branch">├── </span><span class="t-doc">README.md</span>                            <span class="t-comment">← quickstart, install, usage</span>
+<span class="t-branch">└── </span><span class="t-doc">CONTRIBUTING.md</span>                      <span class="t-comment">← dev setup, how to add tools/agents</span></pre>
+    </div>
+
+    <div class="callout tip">
+      <div class="icon">📌</div>
+      <div class="content">
+        <div class="label">User's Local .educode/ Directory (Created by educode init)</div>
+        <p>When a user runs <code>educode init</code> in their project, it creates a <code>.educode/</code> folder in their repo root: <code>config.yaml</code> (per-project settings), <code>rag_manifest.json</code> (file hashes), <code>sessions.db</code> (SQLite checkpoints), <code>audit.log</code> (tool call audit trail). Add <code>.educode/</code> to the project's <code>.gitignore</code> — it's machine-local state.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     S6 — LIBRARY STACK
+══════════════════════════════════════════════ -->
+<div class="section" id="s6">
+  <div class="section-header green">
+    <span class="section-num num-green">06</span>
+    <h2>Library Stack — Every Dependency & Why</h2>
+  </div>
+  <div class="section-body">
+
+    <table class="lib-table">
+      <thead><tr><th>Package</th><th>Role</th><th>Why This One</th><th>Tier</th></tr></thead>
+      <tbody>
+        <tr><td>langchain</td><td>Agent framework core</td><td><code>create_agent</code>, tool binding, <code>AgentExecutor</code>, prompt templates. The active package (not langchain-classic)</td><td><span class="tier tier-agent">agent</span></td></tr>
+        <tr><td>langchain-openai</td><td>LLM + embeddings</td><td>ChatOpenAI, OpenAIEmbeddings. OpenAI-only per course requirement</td><td><span class="tier tier-core">core</span></td></tr>
+        <tr><td>sqlite3 (stdlib)</td><td>Conversation persistence</td><td>Custom SQLiteConversationMemory — stores message history per thread_id. No external deps. Replaces langgraph checkpointer.</td><td><span class="tier tier-core">core</span></td></tr>
+        <tr><td>mcp</td><td>MCP protocol client</td><td>Official MCP Python SDK. Connects to MCP servers over stdio, harvests tool schemas, handles the protocol.</td><td><span class="tier tier-agent">agent</span></td></tr>
+        <tr><td>pyyaml</td><td>Skill file parsing</td><td>Reads skill YAML files into Pydantic models. Fast, stdlib-compatible. Skills are plain YAML, no custom DSL.</td><td><span class="tier tier-core">core</span></td></tr>
+        <tr><td>langchain-qdrant</td><td>Vector store</td><td>QdrantVectorStore — HNSW, named shards, payload filters, memmap. Best OSS vector DB for local</td><td><span class="tier tier-core">core</span></td></tr>
+        <tr><td>qdrant-client</td><td>Qdrant low-level API</td><td>Direct access for HNSW config, collection management, blue-green swap</td><td><span class="tier tier-core">core</span></td></tr>
+        <tr><td>sentence-transformers</td><td>Reranking</td><td>cross-encoder/ms-marco-MiniLM-L-6-v2 for retrieve-20-rerank-to-5 pattern</td><td><span class="tier tier-core">core</span></td></tr>
+        <tr><td>tree-sitter + tree-sitter-python</td><td>AST chunking</td><td>Parse at function/class boundaries, not line numbers. Far better chunk quality</td><td><span class="tier tier-core">core</span></td></tr>
+        <tr><td>redis</td><td>Semantic cache</td><td>Embedding similarity cache. Optional — falls back to in-memory dict if Redis unavailable</td><td><span class="tier tier-infra">infra</span></td></tr>
+        <tr><td>click</td><td>CLI framework</td><td>Command groups, decorators, type-safe args. Standard for Python CLIs</td><td><span class="tier tier-ui">ui</span></td></tr>
+        <tr><td>rich</td><td>Terminal UI — rendering</td><td>Panels, tables, syntax-highlighted diffs, markdown in terminal, progress bars, live display</td><td><span class="tier tier-ui">ui</span></td></tr>
+        <tr><td>textual</td><td>Terminal UI — interactive</td><td>TUI framework for chat mode: split panels, reactive components, keyboard input, mouse support</td><td><span class="tier tier-ui">ui</span></td></tr>
+        <tr><td>pydantic / pydantic-settings</td><td>Config + validation</td><td>Type-safe settings from env vars + yaml. Validates all config on startup, clear error messages</td><td><span class="tier tier-core">core</span></td></tr>
+        <tr><td>langsmith</td><td>Observability</td><td>Automatic trace capture for LangChain/LangGraph. Just set env vars — no code changes</td><td><span class="tier tier-infra">infra</span></td></tr>
+        <tr><td>opentelemetry-sdk</td><td>Telemetry export</td><td>Export spans to Datadog/Grafana for teams that need centralized observability</td><td><span class="tier tier-infra">infra</span></td></tr>
+        <tr><td>gitpython</td><td>Git operations</td><td>Python-native git: diff, commit, branch — no subprocess needed for git tool</td><td><span class="tier tier-core">core</span></td></tr>
+        <tr><td>tavily-python</td><td>Web search</td><td>LangChain-native search tool. Semantic results, not raw HTML. Use for web_search tool</td><td><span class="tier tier-core">core</span></td></tr>
+        <tr><td>pytest + pytest-asyncio</td><td>Testing</td><td>Async test support for agent tests. pytest-vcr for recording/replaying LLM calls in CI</td><td><span class="tier tier-dev">dev</span></td></tr>
+        <tr><td>ruff</td><td>Linting + formatting</td><td>Replaces flake8 + isort + black. Single tool, very fast, auto-fix</td><td><span class="tier tier-dev">dev</span></td></tr>
+        <tr><td>mypy</td><td>Type checking</td><td>Static types catch agent state bugs before runtime</td><td><span class="tier tier-dev">dev</span></td></tr>
+        <tr><td>build + twine</td><td>PyPI publishing</td><td>Standard tools for building wheel + sdist, uploading to PyPI</td><td><span class="tier tier-dev">dev</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn">
+      <div class="icon">⚠️</div>
+      <div class="content">
+        <div class="label">Packages to Explicitly Avoid</div>
+        <p><code>langchain-classic</code> — deprecated, do not use. <code>langgraph</code> — not used in this project; we use pure <code>create_agent</code> from LangChain with SQLite-backed conversation memory instead. <code>langgraph-supervisor</code> package — same, not needed; subagent-as-tool pattern is simpler and sufficient. <code>anthropic</code> SDK — this project uses OpenAI only. <code>chromadb</code> — flat scan O(n); use Qdrant instead.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     S7 — TERMINAL UI
+══════════════════════════════════════════════ -->
+<div class="section" id="s7">
+  <div class="section-header yellow">
+    <span class="section-num num-yellow">07</span>
+    <h2>Terminal UI Design — Rich + Textual</h2>
+  </div>
+  <div class="section-body">
+
+    <div class="prose">
+      <p>The terminal UI has two modes: <strong>run mode</strong> (one-shot task, streams output, exits when done) and <strong>chat mode</strong> (persistent REPL with Textual TUI). Both use Rich for rendering; chat mode additionally uses Textual for interactive split-panel layout.</p>
+    </div>
+
+    <h3 class="sub">Run Mode — educode run "add pagination to /users"</h3>
+    <div class="tui-mockup">
+      <div class="tui-titlebar">
+        <div class="tui-dot" style="background:#FF5F57"></div>
+        <div class="tui-dot" style="background:#FFBD2E"></div>
+        <div class="tui-dot" style="background:#28C840"></div>
+        <span class="tui-title">Terminal — educode run</span>
+      </div>
+      <div class="tui-body">
+        <div class="tui-box tui-box-teal">
+          <span class="tui-cyan">⬡ EduCode Agent</span> <span class="tui-muted">v0.3.1 · gpt-4o · thread: 4a7f2c</span><br>
+          <span class="tui-muted">Repo: ~/projects/my-api · 847 files indexed · Budget: $0.50</span>
+        </div>
+        <br>
+        <span class="tui-white">Task: </span><span class="tui-yellow">add pagination to the /users endpoint</span><br><br>
+        <span class="tui-muted">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span><br><br>
+        <span class="tui-cyan">◉ Planner</span> <span class="tui-muted">thinking...</span><br>
+        &nbsp;&nbsp;<span class="tui-muted">› RAG query: "users endpoint pagination"</span><br>
+        &nbsp;&nbsp;<span class="tui-muted">› Found: routes/users.py, models/user.py, tests/test_users.py</span><br>
+        &nbsp;&nbsp;<span class="tui-green">✓ Plan: 4 steps</span><br><br>
+        <span class="tui-purple">◉ Coder</span> <span class="tui-muted">working on step 1/4...</span><br>
+        &nbsp;&nbsp;<span class="tui-muted">› Reading routes/users.py</span><br>
+        &nbsp;&nbsp;<span class="tui-muted">› Generating paginated endpoint...</span><br>
+        &nbsp;&nbsp;<span class="tui-green">✓ Code ready</span><br><br>
+        <span class="tui-cyan">◉ Reviewer</span> <span class="tui-muted">checking logic and security...</span><br>
+        &nbsp;&nbsp;<span class="tui-green">✓ No issues found</span><br><br>
+        <div class="tui-box tui-box-yellow">
+          <span class="tui-yellow">⚠ Approval Required</span><br>
+          <span class="tui-muted">About to modify 2 files:</span><br>
+          <span class="tui-white">&nbsp;&nbsp;M routes/users.py  (+24 lines)</span><br>
+          <span class="tui-white">&nbsp;&nbsp;M tests/test_users.py  (+18 lines)</span><br><br>
+          <span class="tui-yellow">Approve changes? [y/n/diff]: </span>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub">After Approval — Test Run + Cost Summary</h3>
+    <div class="tui-mockup">
+      <div class="tui-titlebar">
+        <div class="tui-dot" style="background:#FF5F57"></div>
+        <div class="tui-dot" style="background:#FFBD2E"></div>
+        <div class="tui-dot" style="background:#28C840"></div>
+        <span class="tui-title">Terminal — after approval</span>
+      </div>
+      <div class="tui-body">
+        <span class="tui-green">◉ Runner</span> <span class="tui-muted">executing tests in sandbox...</span><br>
+        &nbsp;&nbsp;<span class="tui-muted">› pytest tests/test_users.py -v</span><br>
+        &nbsp;&nbsp;<span class="tui-green">✓ 12 passed in 1.4s</span><br><br>
+        <span class="tui-muted">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span><br><br>
+        <div class="tui-box tui-box-teal">
+          <span class="tui-cyan">✓ Task Complete</span><br><br>
+          <span class="tui-white">Files modified:&nbsp;&nbsp;</span><span class="tui-green">2</span><br>
+          <span class="tui-white">Tests passing:&nbsp;&nbsp;</span><span class="tui-green">12 / 12</span><br>
+          <span class="tui-white">Duration:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="tui-muted">43s</span><br>
+          <span class="tui-white">Tokens used:&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="tui-muted">4,820 in + 1,240 out</span><br>
+          <span class="tui-white">Session cost:&nbsp;&nbsp;&nbsp;</span><span class="tui-yellow">$0.012</span><br>
+          <span class="tui-white">Trace:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="tui-muted">https://smith.langchain.com/...</span>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub">Rich UI Module Breakdown</h3>
+    <div class="comp-grid">
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--pink)">ui/theme.py</div>
+        <h4>Theme & Styles</h4>
+        <ul>
+          <li><code>THEME = Theme({...})</code> — defines named styles</li>
+          <li>Colors: <strong>teal</strong> for agent actions, <strong>yellow</strong> for approvals, <strong>green</strong> for success, <strong>red</strong> for errors</li>
+          <li>Icons: ◉ (thinking), ✓ (done), ⚠ (approval), ✗ (error)</li>
+          <li>Consistent style identifiers used everywhere: <code>[agent.name]</code>, <code>[success]</code></li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--pink)">ui/panels.py</div>
+        <h4>Reusable Rich Panels</h4>
+        <ul>
+          <li><code>agent_header_panel()</code> — version, thread_id, model, budget</li>
+          <li><code>approval_panel(files_changed)</code> — shows diff summary before HITL</li>
+          <li><code>completion_panel(stats)</code> — final cost, tokens, duration, trace URL</li>
+          <li><code>diff_panel(unified_diff)</code> — syntax-highlighted diff in terminal</li>
+          <li><code>error_panel(exc)</code> — formatted traceback with context</li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--pink)">ui/progress.py</div>
+        <h4>Progress & Spinners</h4>
+        <ul>
+          <li><code>IndexingProgress</code> — Rich Progress bar for <code>educode init</code> indexing (shows files/sec)</li>
+          <li><code>AgentSpinner</code> — dots spinner per agent with current action label</li>
+          <li><code>TokenBudgetBar</code> — live budget consumption bar (updates each LLM call)</li>
+          <li>All use <code>rich.live.Live()</code> context for real-time terminal updates</li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--pink)">ui/layout.py</div>
+        <h4>Textual Chat Mode TUI</h4>
+        <ul>
+          <li>Textual <code>App</code> subclass with horizontal split layout</li>
+          <li>Left panel: agent thought stream + tool calls (scrollable)</li>
+          <li>Right panel: current file being edited with syntax highlighting</li>
+          <li>Bottom bar: input box + token budget + cost meter</li>
+          <li>Keyboard: <code>Ctrl+C</code> cancel, <code>Ctrl+D</code> show diff, <code>Ctrl+S</code> status</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     S8 — CI/CD PIPELINE
+══════════════════════════════════════════════ -->
+<div class="section" id="s8">
+  <div class="section-header indigo">
+    <span class="section-num num-indigo">08</span>
+    <h2>CI/CD Pipeline — Three Workflows</h2>
+  </div>
+  <div class="section-body">
+
+    <div class="diagram-wrap">
+      <div class="diagram-label dl-purple">CI/CD Flow — From Code Push to PyPI Release</div>
+      <pre>
+  Developer push / PR
+        │
+        ▼
+  <span class="hl-teal">ci.yml</span> (every push + PR)
+  ├── Lint: ruff check + ruff format --check
+  ├── Type check: mypy src/
+  ├── Unit tests: pytest tests/unit/ (no network, mocked LLM)
+  ├── Integration tests: pytest tests/integration/ (mocked LLM, real graph)
+  └── Coverage: must be ≥ 80%
+        │
+        ▼ (on main branch merge)
+  <span class="hl-purple">evals.yml</span> (nightly on main)
+  ├── Run golden eval suite: 50 tasks against real OpenAI API
+  ├── Compare task success rate vs baseline
+  ├── Alert if success rate drops &gt; 2%
+  └── Post results to LangSmith eval board
+        │
+        ▼ (on git tag v*.*.*)
+  <span class="hl-green">release.yml</span> (tag-triggered)
+  ├── Run full CI again (safety)
+  ├── Build: python -m build (wheel + sdist)
+  ├── Publish to PyPI: twine upload
+  └── Create GitHub Release with CHANGELOG section</pre>
+    </div>
+
+    <h3 class="sub">Workflow 1 — CI (Every Push)</h3>
+    <div class="yaml-wrap">
+      <div class="yaml-header"><span class="yaml-fname">.github/workflows/ci.yml</span></div>
+      <pre>
+<span class="y-key">name</span><span class="y-cm">:</span> <span class="y-val">CI</span>
+<span class="y-key">on</span><span class="y-cm">:</span> [<span class="y-val">push</span>, <span class="y-val">pull_request</span>]
+
+<span class="y-key">jobs</span><span class="y-cm">:</span>
+  <span class="y-sec">quality</span><span class="y-cm">:</span>
+    <span class="y-key">runs-on</span><span class="y-cm">:</span> <span class="y-val">ubuntu-latest</span>
+    <span class="y-key">strategy</span><span class="y-cm">:</span>
+      <span class="y-key">matrix</span><span class="y-cm">:</span>
+        <span class="y-key">python-version</span><span class="y-cm">:</span> [<span class="y-val">"3.11"</span>, <span class="y-val">"3.12"</span>]  <span class="y-cm"># test both supported versions</span>
+    <span class="y-key">steps</span><span class="y-cm">:</span>
+      - <span class="y-key">uses</span><span class="y-cm">:</span> <span class="y-val">actions/checkout@v4</span>
+      - <span class="y-key">uses</span><span class="y-cm">:</span> <span class="y-val">actions/setup-python@v5</span>
+        <span class="y-key">with</span><span class="y-cm">:</span>
+          <span class="y-key">python-version</span><span class="y-cm">:</span> <span class="y-val">${{ matrix.python-version }}</span>
+          <span class="y-key">cache</span><span class="y-cm">:</span> <span class="y-val">pip</span>
+
+      - <span class="y-key">name</span><span class="y-cm">:</span> <span class="y-val">Install dependencies</span>
+        <span class="y-key">run</span><span class="y-cm">:</span> <span class="y-val">pip install -e ".[dev]"</span>  <span class="y-cm"># installs dev extras from pyproject.toml</span>
+
+      - <span class="y-key">name</span><span class="y-cm">:</span> <span class="y-val">Lint (ruff)</span>
+        <span class="y-key">run</span><span class="y-cm">:</span> <span class="y-val">ruff check src/ tests/ && ruff format --check src/ tests/</span>
+
+      - <span class="y-key">name</span><span class="y-cm">:</span> <span class="y-val">Type check (mypy)</span>
+        <span class="y-key">run</span><span class="y-cm">:</span> <span class="y-val">mypy src/educode_agent --strict</span>
+
+      - <span class="y-key">name</span><span class="y-cm">:</span> <span class="y-val">Unit tests</span>
+        <span class="y-key">run</span><span class="y-cm">:</span> <span class="y-val">pytest tests/unit/ -v --cov=educode_agent --cov-fail-under=80</span>
+        <span class="y-key">env</span><span class="y-cm">:</span>
+          <span class="y-key">OPENAI_API_KEY</span><span class="y-cm">:</span> <span class="y-val">mock-key-not-used</span>  <span class="y-cm"># unit tests mock the LLM calls</span>
+
+      - <span class="y-key">name</span><span class="y-cm">:</span> <span class="y-val">Integration tests</span>
+        <span class="y-key">run</span><span class="y-cm">:</span> <span class="y-val">pytest tests/integration/ -v</span>
+        <span class="y-key">env</span><span class="y-cm">:</span>
+          <span class="y-key">OPENAI_API_KEY</span><span class="y-cm">:</span> <span class="y-val">mock-key-not-used</span>  <span class="y-cm"># uses pytest-vcr cassettes</span>
+</pre>
+    </div>
+
+    <h3 class="sub">Workflow 2 — Release (Tag-Triggered)</h3>
+    <div class="yaml-wrap">
+      <div class="yaml-header"><span class="yaml-fname">.github/workflows/release.yml</span></div>
+      <pre>
+<span class="y-key">name</span><span class="y-cm">:</span> <span class="y-val">Release to PyPI</span>
+<span class="y-key">on</span><span class="y-cm">:</span>
+  <span class="y-key">push</span><span class="y-cm">:</span>
+    <span class="y-key">tags</span><span class="y-cm">:</span> [<span class="y-val">"v*.*.*"</span>]     <span class="y-cm"># triggers on: git tag v0.3.1 && git push --tags</span>
+
+<span class="y-key">jobs</span><span class="y-cm">:</span>
+  <span class="y-sec">publish</span><span class="y-cm">:</span>
+    <span class="y-key">runs-on</span><span class="y-cm">:</span> <span class="y-val">ubuntu-latest</span>
+    <span class="y-key">environment</span><span class="y-cm">:</span> <span class="y-val">pypi</span>   <span class="y-cm"># GitHub Environment with PyPI token secret</span>
+    <span class="y-key">permissions</span><span class="y-cm">:</span>
+      <span class="y-key">id-token</span><span class="y-cm">:</span> <span class="y-val">write</span>   <span class="y-cm"># for Trusted Publishing (no API key needed)</span>
+    <span class="y-key">steps</span><span class="y-cm">:</span>
+      - <span class="y-key">uses</span><span class="y-cm">:</span> <span class="y-val">actions/checkout@v4</span>
+      - <span class="y-key">uses</span><span class="y-cm">:</span> <span class="y-val">actions/setup-python@v5</span>
+        <span class="y-key">with</span><span class="y-cm">:</span> { <span class="y-key">python-version</span><span class="y-cm">:</span> <span class="y-val">"3.12"</span> }
+
+      - <span class="y-key">name</span><span class="y-cm">:</span> <span class="y-val">Build package</span>
+        <span class="y-key">run</span><span class="y-cm">:</span> <span class="y-val">pip install build && python -m build</span>
+        <span class="y-cm"># creates dist/educode_agent-0.3.1-py3-none-any.whl</span>
+        <span class="y-cm">#         dist/educode_agent-0.3.1.tar.gz</span>
+
+      - <span class="y-key">name</span><span class="y-cm">:</span> <span class="y-val">Publish to PyPI</span>
+        <span class="y-key">uses</span><span class="y-cm">:</span> <span class="y-val">pypa/gh-action-pypi-publish@release/v1</span>
+        <span class="y-cm"># Uses PyPI Trusted Publishing — no secrets needed, GitHub OIDC</span>
+
+      - <span class="y-key">name</span><span class="y-cm">:</span> <span class="y-val">Create GitHub Release</span>
+        <span class="y-key">uses</span><span class="y-cm">:</span> <span class="y-val">ncipollo/release-action@v1</span>
+        <span class="y-key">with</span><span class="y-cm">:</span>
+          <span class="y-key">generateReleaseNotes</span><span class="y-cm">:</span> <span class="y-bool">true</span>   <span class="y-cm"># auto-generates from commit messages</span>
+          <span class="y-key">artifacts</span><span class="y-cm">:</span> <span class="y-val">dist/*</span>
+</pre>
+    </div>
+
+    <h3 class="sub">pyproject.toml — Build Config, Entry Points, Dev Extras</h3>
+    <div class="yaml-wrap">
+      <div class="yaml-header"><span class="yaml-fname">pyproject.toml</span></div>
+      <pre>
+<span class="y-cm">[build-system]</span>
+<span class="y-key">requires</span> <span class="y-cm">=</span> [<span class="y-val">"setuptools>=68"</span>, <span class="y-val">"wheel"</span>]
+<span class="y-key">build-backend</span> <span class="y-cm">=</span> <span class="y-val">"setuptools.backends.legacy:build"</span>
+
+<span class="y-cm">[project]</span>
+<span class="y-key">name</span> <span class="y-cm">=</span> <span class="y-val">"educode-agent"</span>
+<span class="y-key">version</span> <span class="y-cm">=</span> <span class="y-val">"0.1.0"</span>
+<span class="y-key">description</span> <span class="y-cm">=</span> <span class="y-val">"Autonomous coding agent powered by OpenAI + LangGraph"</span>
+<span class="y-key">requires-python</span> <span class="y-cm">=</span> <span class="y-val">">=3.11"</span>
+<span class="y-key">dependencies</span> <span class="y-cm">=</span> [
+    <span class="y-val">"langchain>=0.3"</span>,
+    <span class="y-val">"langchain-openai>=0.2"</span>,
+    <span class="y-val">"langchain-qdrant>=0.2"</span>,
+    <span class="y-val">"mcp>=1.0"</span>,
+    <span class="y-val">"pyyaml>=6.0"</span>,
+    <span class="y-val">"qdrant-client>=1.9"</span>,
+    <span class="y-val">"sentence-transformers>=3.0"</span>,
+    <span class="y-val">"tree-sitter>=0.22"</span>,
+    <span class="y-val">"tree-sitter-python>=0.22"</span>,
+    <span class="y-val">"click>=8.1"</span>,
+    <span class="y-val">"rich>=13.7"</span>,
+    <span class="y-val">"textual>=0.60"</span>,
+    <span class="y-val">"pydantic>=2.7"</span>,
+    <span class="y-val">"pydantic-settings>=2.3"</span>,
+    <span class="y-val">"gitpython>=3.1"</span>,
+    <span class="y-val">"tavily-python>=0.3"</span>,
+    <span class="y-val">"langsmith>=0.2"</span>,
+    <span class="y-val">"redis>=5.0"</span>,
+]
+
+<span class="y-cm">[project.optional-dependencies]</span>
+<span class="y-key">dev</span> <span class="y-cm">=</span> [
+    <span class="y-val">"pytest>=8.0"</span>, <span class="y-val">"pytest-asyncio>=0.23"</span>, <span class="y-val">"pytest-cov>=5.0"</span>,
+    <span class="y-val">"pytest-vcr>=1.0"</span>,   <span class="y-cm"># record/replay LLM calls in CI</span>
+    <span class="y-val">"ruff>=0.4"</span>, <span class="y-val">"mypy>=1.10"</span>, <span class="y-val">"build>=1.2"</span>, <span class="y-val">"twine>=5.0"</span>,
+]
+
+<span class="y-cm">[project.scripts]</span>
+<span class="y-key">educode</span> <span class="y-cm">=</span> <span class="y-val">"educode_agent.main:app"</span>   <span class="y-cm"># this creates the `educode` CLI command</span>
+
+<span class="y-cm">[tool.setuptools.packages.find]</span>
+<span class="y-key">where</span> <span class="y-cm">=</span> [<span class="y-val">"src"</span>]   <span class="y-cm"># tells setuptools to look in src/ for packages</span>
+
+<span class="y-cm">[tool.ruff.lint]</span>
+<span class="y-key">select</span> <span class="y-cm">=</span> [<span class="y-val">"E"</span>, <span class="y-val">"F"</span>, <span class="y-val">"I"</span>, <span class="y-val">"UP"</span>, <span class="y-val">"B"</span>]   <span class="y-cm"># pyflakes, isort, pyupgrade, bugbear</span>
+</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     S9 — DISTRIBUTION
+══════════════════════════════════════════════ -->
+<div class="section" id="s9">
+  <div class="section-header blue">
+    <span class="section-num num-blue">09</span>
+    <h2>Distribution — Making It pip-Installable from GitHub</h2>
+  </div>
+  <div class="section-body">
+
+    <div class="prose">
+      <p>There are three ways users can install the coding agent, each with different trade-offs on stability, freshness, and prerequisites. The goal is that a developer can go from zero to <code>educode run "fix the bug"</code> in under 5 minutes.</p>
+    </div>
+
+    <div class="step-flow">
+      <div class="step-row">
+        <div class="step-dot-col"><div class="step-dot d-teal">1</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <h4 style="color:var(--teal)">Setup — PyPI (Recommended for end users)</h4>
+          <p><strong>What to publish:</strong> Register on PyPI, configure Trusted Publishing in your GitHub repo settings (Settings → Environments → pypi → set PyPI project name). No API key needed — GitHub OIDC handles auth automatically.</p>
+          <ul class="sub-list">
+            <li>Go to pypi.org → Your Projects → Add project → Add publisher → GitHub → enter repo name</li>
+            <li>Set <code>version = "0.1.0"</code> in pyproject.toml, commit, then <code>git tag v0.1.0 && git push --tags</code></li>
+            <li>GitHub Actions runs release.yml → builds wheel → uploads to PyPI automatically</li>
+            <li>User installs with: <code>pip install educode-agent</code></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-dot-col"><div class="step-dot d-purple">2</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <h4 style="color:var(--purple)">Install from GitHub Directly (Latest / Dev users)</h4>
+          <p>Pip can install directly from any public GitHub repo — no PyPI required. This is how learners install during the course before the first stable release.</p>
+          <ul class="sub-list">
+            <li><code>pip install git+https://github.com/your-org/educode-agent.git</code> — installs main branch</li>
+            <li><code>pip install git+https://github.com/your-org/educode-agent.git@v0.1.0</code> — installs a specific tag</li>
+            <li><code>pip install git+https://github.com/your-org/educode-agent.git@feature-branch</code> — installs a branch</li>
+            <li>Pip clones the repo, finds pyproject.toml, builds and installs automatically</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-dot-col"><div class="step-dot d-green">3</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <h4 style="color:var(--green)">Developer Install (For contributors)</h4>
+          <p>Editable install — changes to source files take effect immediately without reinstalling. Standard for everyone contributing to the project.</p>
+          <ul class="sub-list">
+            <li><code>git clone https://github.com/your-org/educode-agent.git && cd educode-agent</code></li>
+            <li><code>python -m venv .venv && source .venv/bin/activate</code> (or <code>.venv\Scripts\activate</code> on Windows)</li>
+            <li><code>pip install -e ".[dev]"</code> — installs package + dev extras in editable mode</li>
+            <li><code>educode --help</code> — CLI is immediately available</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-dot-col"><div class="step-dot d-yellow">4</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <h4 style="color:var(--yellow)">First-Run Setup — What happens on educode init</h4>
+          <p>After install, the user runs <code>educode init</code> in their project directory. This is the onboarding step that wires everything up.</p>
+          <ul class="sub-list">
+            <li>Checks for <code>OPENAI_API_KEY</code> in env — prompts to set it if missing</li>
+            <li>Starts embedded Qdrant (local binary download on first run, cached in <code>~/.educode/qdrant/</code>)</li>
+            <li>Walks repo, chunks with Tree-sitter, embeds with text-embedding-3-small, stores in Qdrant</li>
+            <li>Shows Rich progress bar: "Indexing... 847/847 files ✓ (23s)"</li>
+            <li>Writes <code>.educode/config.yaml</code> and adds <code>.educode/</code> to <code>.gitignore</code></li>
+            <li>Installs git post-commit hook: <code>scripts/install_git_hook.sh</code></li>
+            <li>Prints: <code>✓ Ready. Run: educode chat</code></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-dot-col"><div class="step-dot d-orange">5</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <h4 style="color:var(--orange)">README — The Critical User Touchpoint</h4>
+          <p>The README.md is the product's front door. Structure it for immediate clarity, not comprehensive documentation.</p>
+          <ul class="sub-list">
+            <li>Top: what it is in 2 lines + a terminal GIF/screenshot (use <code>asciinema</code>)</li>
+            <li>Install: <code>pip install educode-agent</code> — one line, first thing after the logo</li>
+            <li>Quickstart: 4 commands from zero to working (install, set API key, init, run)</li>
+            <li>Badges: PyPI version, CI status, Python version (auto-update from shields.io)</li>
+            <li>Qdrant: note it embeds automatically — users don't need to install anything extra</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <div class="icon">💡</div>
+      <div class="content">
+        <div class="label">Qdrant — No Docker Required for Local Use</div>
+        <p>Qdrant ships a Python package (<code>qdrant-client</code>) with an embedded mode that runs in-process with no separate server — perfect for a local coding agent. For the course project, use <code>QdrantClient(":memory:")</code> during tests and <code>QdrantClient(path="~/.educode/qdrant")</code> for production local use. Students don't need to install Docker or run any additional services.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     S10 — SCALING LAYERS
+══════════════════════════════════════════════ -->
+<div class="section" id="s10">
+  <div class="section-header green">
+    <span class="section-num num-green">10</span>
+    <h2>Scaling Progression — From Local to Enterprise</h2>
+  </div>
+  <div class="section-body">
+
+    <div class="prose">
+      <p>The architecture is designed to scale in phases. Each phase adds capability without requiring a rewrite — new infrastructure slots into the existing component interfaces. This is the progression the course should demonstrate week by week.</p>
+    </div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-label dl-teal">5-Phase Scaling Progression</div>
+      <pre>
+ <span class="hl-teal">PHASE 1 — Local (Week 1-2)</span>
+ Single developer, single codebase, local machine
+ ├── Qdrant: embedded in-process  (no Docker)
+ ├── SQLite: local file  (~/.educode/sessions.db)
+ ├── Redis: skip — use in-memory cache fallback
+ ├── LLM: direct OpenAI calls
+ └── Agents: single agent (no multi-agent yet)
+
+ <span class="hl-purple">PHASE 2 — RAG + Multi-Agent (Week 3-4)</span>
+ Better answers, task decomposition, safety gates
+ ├── Qdrant: still embedded, but HNSW + semantic cache now active
+ ├── Multi-agent: Planner → Coder → Reviewer → Runner
+ ├── SQLite: checkpointing for HITL and resume
+ └── Token budget: soft limits + cost display
+
+ <span class="hl-cyan">PHASE 3 — Production Hardening (Week 5)</span>
+ Reliability, observability, security
+ ├── LangSmith tracing enabled
+ ├── Prompt injection scanner on all external content
+ ├── Rate limiter + circuit breaker on LLM calls
+ ├── LLM-as-judge eval on each completed task
+ └── Golden eval suite in CI (50 tasks, run nightly)
+
+ <span class="hl-yellow">PHASE 4 — Team Scale (Week 6)</span>
+ Multiple developers, multiple projects
+ ├── Qdrant: move to local Docker or Qdrant Cloud  (named collections per project)
+ ├── Redis: real Redis server  (semantic cache shared across team)
+ ├── Silo isolation: one collection per project (multi-tenant safety)
+ ├── Celery + Redis queue for background indexing  (no more blocking init)
+ └── KEDA-style queue-depth-based scaling concept introduced
+
+ <span class="hl-green">PHASE 5 — Enterprise (Capstone)</span>
+ Multi-tenant SaaS deployment of the coding agent
+ ├── Qdrant Cloud: named tenant sharding, replicated hot shards
+ ├── FastAPI server wrapping the agent (multi-user sessions)
+ ├── JWT-enforced tenant isolation on all RAG queries
+ ├── Kubernetes: KEDA autoscaling on Redis queue depth
+ └── Full observability: LangSmith + Prometheus + Grafana</pre>
+    </div>
+
+    <div class="callout purple">
+      <div class="icon">🗺️</div>
+      <div class="content">
+        <div class="label">The Course = Building This System Across 6 Weeks</div>
+        <p>The learner builds the same project from Phase 1 to Phase 5. Each week's class adds one capability layer without breaking what was already working. The final capstone runs a multi-tenant deployment where multiple learners can each initialize the agent against their own private codebase — demonstrating silo isolation, hot shard handling, and KEDA autoscaling all in one live demo.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════
+     S11 — LONG-RUNNING TASKS
+══════════════════════════════════════════════ -->
+<div class="section" id="s11">
+  <div class="section-header" style="background: linear-gradient(90deg, rgba(251,163,60,0.09) 0%, transparent 100%); border-bottom: 1px solid var(--border);">
+    <span class="section-num" style="background: var(--orange); color: #0A0D14;">11</span>
+    <h2>Long-Running Tasks — Jira-Style Story Tracking & Recovery</h2>
+  </div>
+  <div class="section-body">
+
+    <div class="prose">
+      <p>When a user says <strong>"implement the admin panel for the LMS application"</strong>, this is not a single agent task — it's a project. Admin panels have user management, role management, course management, analytics, audit logs, and more. The naive approach (one giant agent run) fails for three reasons: it exceeds context windows, it can't be interrupted and resumed, and there's no way to track progress across dozens of subtasks.</p>
+      <p>The solution is a <strong>persistent task manifest</strong> — a JSON file on disk that acts like a Jira board. The Planner decomposes the big task into stories, writes them all to the manifest, then a long-running execution loop works through them one at a time. Every story has its own SQLite checkpoint. The agent can be stopped at any point and will resume exactly where it left off.</p>
+    </div>
+
+    <div class="callout" style="background: rgba(251,163,60,0.07); border: 1px solid rgba(251,163,60,0.3); border-left: 4px solid var(--orange);">
+      <div class="icon">🎯</div>
+      <div class="content">
+        <div class="label" style="color: var(--orange);">The Core Design Principle</div>
+        <p>The task manifest is the <strong>single source of truth</strong> for where the agent is. The SQLite checkpointer is the source of truth for <em>how far into a story</em> the agent got. Together they make every story independently resumable, skippable, or retryable — without any shared mutable state in memory.</p>
+      </div>
+    </div>
+
+    <h3 class="sub">The Task Manifest — Structure & Schema</h3>
+
+    <div class="diagram-wrap">
+      <div class="diagram-label dl-teal">.educode/tasks/admin_lms_4a7f2c.json — Full Manifest Schema</div>
+      <pre>
+{
+  <span class="hl-teal">"manifest_id"</span>:    <span class="hl-green">"admin_lms_4a7f2c"</span>,          <span class="hl-muted">← sha256(task + timestamp)[:8]</span>
+  <span class="hl-teal">"description"</span>:   <span class="hl-green">"Implement admin panel for LMS application"</span>,
+  <span class="hl-teal">"created_at"</span>:    <span class="hl-green">"2024-06-22T10:00:00Z"</span>,
+  <span class="hl-teal">"status"</span>:        <span class="hl-yellow">"in_progress"</span>,              <span class="hl-muted">← pending | in_progress | completed | failed</span>
+  <span class="hl-teal">"total_stories"</span>: <span class="hl-orange">9</span>,
+  <span class="hl-teal">"completed"</span>:     <span class="hl-orange">3</span>,
+  <span class="hl-teal">"token_budget"</span>:  <span class="hl-orange">500000</span>,                     <span class="hl-muted">← total budget for the whole project</span>
+  <span class="hl-teal">"token_used"</span>:    <span class="hl-orange">124800</span>,
+  <span class="hl-teal">"stories"</span>: [
+    {
+      <span class="hl-teal">"id"</span>:             <span class="hl-green">"STORY-001"</span>,
+      <span class="hl-teal">"title"</span>:          <span class="hl-green">"User management module (CRUD + roles)"</span>,
+      <span class="hl-teal">"status"</span>:         <span class="hl-green">"completed"</span>,             <span class="hl-muted">← done, never re-run</span>
+      <span class="hl-teal">"checkpoint_id"</span>:  <span class="hl-green">"admin_lms_4a7f2c:STORY-001"</span>,
+      <span class="hl-teal">"files_created"</span>:  [<span class="hl-green">"admin/users.py"</span>, <span class="hl-green">"tests/test_admin_users.py"</span>],
+      <span class="hl-teal">"files_modified"</span>: [<span class="hl-green">"app/models.py"</span>],
+      <span class="hl-teal">"started_at"</span>:     <span class="hl-green">"2024-06-22T10:05:00Z"</span>,
+      <span class="hl-teal">"completed_at"</span>:   <span class="hl-green">"2024-06-22T10:18:00Z"</span>,
+      <span class="hl-teal">"tokens_used"</span>:    <span class="hl-orange">38400</span>,
+      <span class="hl-teal">"tests_passed"</span>:   <span class="hl-orange">8</span>
+    },
+    {
+      <span class="hl-teal">"id"</span>:             <span class="hl-green">"STORY-002"</span>,
+      <span class="hl-teal">"title"</span>:          <span class="hl-green">"Course management module (CRUD + enrollment)"</span>,
+      <span class="hl-teal">"status"</span>:         <span class="hl-yellow">"in_progress"</span>,           <span class="hl-muted">← agent stopped mid-story</span>
+      <span class="hl-teal">"thread_id"</span>:      <span class="hl-green">"admin_lms_4a7f2c:STORY-002"</span>,  <span class="hl-muted">← key for SQLiteConversationMemory</span>
+      <span class="hl-teal">"started_at"</span>:     <span class="hl-green">"2024-06-22T10:19:00Z"</span>,
+      <span class="hl-teal">"completed_at"</span>:   <span class="hl-yellow">null</span>,                   <span class="hl-muted">← not done yet</span>
+      <span class="hl-teal">"tokens_used"</span>:    <span class="hl-orange">22100</span>,
+      <span class="hl-teal">"last_action"</span>:    <span class="hl-green">"Coder: writing course_service.py"</span>  <span class="hl-muted">← human-readable last step</span>
+    },
+    {
+      <span class="hl-teal">"id"</span>:             <span class="hl-green">"STORY-003"</span>,
+      <span class="hl-teal">"title"</span>:          <span class="hl-green">"Analytics dashboard (charts + export)"</span>,
+      <span class="hl-teal">"status"</span>:         <span class="hl-muted">"pending"</span>,               <span class="hl-muted">← not started</span>
+      <span class="hl-teal">"depends_on"</span>:     [<span class="hl-green">"STORY-001"</span>, <span class="hl-green">"STORY-002"</span>]  <span class="hl-muted">← cannot start until these are done</span>
+    },
+    <span class="hl-muted">... 6 more stories (permissions, audit log, notifications, API keys, dashboard, settings)</span>
+  ]
+}</pre>
+    </div>
+
+    <h3 class="sub">Story Status State Machine</h3>
+
+    <div class="diagram-wrap">
+      <div class="diagram-label dl-purple">Each Story's Lifecycle — All Possible Transitions</div>
+      <pre>
+                    <span class="hl-muted">┌─────────────────────────────────────────────────────────┐</span>
+                    <span class="hl-muted">│</span>              <span class="hl-teal">pending</span>  (initial state after planning)    <span class="hl-muted">│</span>
+                    <span class="hl-muted">└───────────────────────────┬─────────────────────────────┘</span>
+                                                │  <span class="hl-muted">user approves story (HITL gate)</span>
+                    <span class="hl-muted">┌───────────────────────────▼─────────────────────────────┐</span>
+                    <span class="hl-muted">│</span>           <span class="hl-yellow">in_progress</span>  (agent is actively working)       <span class="hl-muted">│</span>
+                    <span class="hl-muted">│</span>           checkpoint saved after every agent step       <span class="hl-muted">│</span>
+                    <span class="hl-muted">└──────────┬────────────────────┬──────────────────────────┘</span>
+                               │                    │
+          <span class="hl-muted">process exits (Ctrl+C) │</span>                    <span class="hl-muted">│  agent finishes normally</span>
+                               │                    │
+                    <span class="hl-muted">┌──────────▼──────────┐</span>   <span class="hl-muted">┌──────▼───────────────────┐</span>
+                    <span class="hl-muted">│</span>   <span class="hl-yellow">in_progress</span>         <span class="hl-muted">│</span>   <span class="hl-muted">│</span>  <span class="hl-green">completed</span>               <span class="hl-muted">│</span>
+                    <span class="hl-muted">│</span>   (persisted in JSON <span class="hl-muted">│</span>   <span class="hl-muted">│</span>  files_created written   <span class="hl-muted">│</span>
+                    <span class="hl-muted">│</span>   + SQLite ckpt)     <span class="hl-muted">│</span>   <span class="hl-muted">│</span>  tests_passed recorded   <span class="hl-muted">│</span>
+                    <span class="hl-muted">│</span>                     <span class="hl-muted">│</span>   <span class="hl-muted">│</span>  never re-run            <span class="hl-muted">│</span>
+                    <span class="hl-muted">└──────────┬──────────┘</span>   <span class="hl-muted">└──────────────────────────┘</span>
+                               │
+         <span class="hl-muted">user runs `educode resume` │  (or `educode run` in same dir)</span>
+                               │
+                    <span class="hl-muted">┌──────────▼──────────┐</span>
+                    <span class="hl-muted">│</span>  <span class="hl-teal">recovery check</span>      <span class="hl-muted">│</span>
+                    <span class="hl-muted">│</span>  SQLite ckpt found? <span class="hl-muted">│</span>
+                    <span class="hl-muted">└──────┬──────────┬───┘</span>
+                    <span class="hl-green">yes │</span>          <span class="hl-red">│ no (crash before first ckpt)</span>
+                    <span class="hl-muted">┌──────▼──────┐</span>  <span class="hl-muted">┌──────▼────────────┐</span>
+                    <span class="hl-muted">│</span> <span class="hl-green">resume</span>      <span class="hl-muted">│</span>  <span class="hl-muted">│</span> <span class="hl-yellow">reset → pending</span>   <span class="hl-muted">│</span>
+                    <span class="hl-muted">│</span> from ckpt   <span class="hl-muted">│</span>  <span class="hl-muted">│</span> restart from zero <span class="hl-muted">│</span>
+                    <span class="hl-muted">└─────────────┘</span>  <span class="hl-muted">└───────────────────┘</span>
+
+  <span class="hl-red">failed</span> state: agent hit max retries, test suite won't pass, or user explicitly rejected
+               → story is marked failed, user shown the error, next story proceeds (or pauses)
+
+  <span class="hl-yellow">NOTE ON RECOVERY WITHOUT LANGGRAPH:</span>
+  Resumability is built on SQLiteConversationMemory, not LangGraph's SqliteSaver.
+  The SIGINT handler explicitly saves messages to SQLite before exit.
+  On resume, messages are loaded and passed as chat_history — the supervisor
+  sees its own prior tool calls and outputs, and continues the task naturally.</pre>
+    </div>
+
+    <h3 class="sub">Execution Loop Architecture</h3>
+
+    <div class="diagram-wrap">
+      <div class="diagram-label dl-cyan">Long-Running Execution Loop — How the Agent Works Through Stories</div>
+      <pre>
+  <span class="hl-teal">educode run "implement admin panel for LMS"</span>
+          │
+          ▼
+  <span class="hl-muted">┌─────────────────────────────────────────────────────────┐</span>
+  <span class="hl-muted">│</span>           <span class="hl-teal">MANIFEST INIT</span>  (runs once per project)          <span class="hl-muted">│</span>
+  <span class="hl-muted">│</span>  Check for .educode/tasks/*.json with status≠completed   <span class="hl-muted">│</span>
+  <span class="hl-muted">│</span>  Found? → RESUME.  Not found? → PLAN first               <span class="hl-muted">│</span>
+  <span class="hl-muted">└───────────┬─────────────────────────┬────────────────────┘</span>
+  <span class="hl-green">new task │</span>                       <span class="hl-yellow">│ existing manifest</span>
+  <span class="hl-muted">┌───────────▼──────────┐</span>    <span class="hl-muted">┌───────▼────────────────────┐</span>
+  <span class="hl-muted">│</span>    <span class="hl-teal">PLANNER AGENT</span>       <span class="hl-muted">│</span>    <span class="hl-muted">│</span>     <span class="hl-yellow">RESUME MODE</span>             <span class="hl-muted">│</span>
+  <span class="hl-muted">│</span>  RAG-informed         <span class="hl-muted">│</span>    <span class="hl-muted">│</span>  Find first non-completed  <span class="hl-muted">│</span>
+  <span class="hl-muted">│</span>  decomposition into   <span class="hl-muted">│</span>    <span class="hl-muted">│</span>  story, check for ckpt     <span class="hl-muted">│</span>
+  <span class="hl-muted">│</span>  STORY-001..STORY-N   <span class="hl-muted">│</span>    <span class="hl-muted">└─────────────┬──────────────┘</span>
+  <span class="hl-muted">│</span>  writes manifest JSON <span class="hl-muted">│</span>                  │
+  <span class="hl-muted">└──────────────────────┘</span>                  │
+          │  stories written to disk         │
+          └──────────────┬───────────────────┘
+                         │
+          <span class="hl-muted">┌──────────────▼──────────────────────────────────────────┐</span>
+          <span class="hl-muted">│</span>              <span class="hl-purple">STORY EXECUTION LOOP</span>                       <span class="hl-muted">│</span>
+          <span class="hl-muted">│</span>  while manifest.has_pending_stories():                   <span class="hl-muted">│</span>
+          <span class="hl-muted">│</span>                                                         <span class="hl-muted">│</span>
+          <span class="hl-muted">│</span>    story = manifest.next_ready_story()                   <span class="hl-muted">│</span>
+          <span class="hl-muted">│</span>    <span class="hl-muted"># "ready" = pending + all depends_on are completed</span>       <span class="hl-muted">│</span>
+          <span class="hl-muted">│</span>                                                         <span class="hl-muted">│</span>
+          <span class="hl-muted">│</span>    show_story_panel(story)   <span class="hl-muted"># Rich: title, context</span>   <span class="hl-muted">│</span>
+          <span class="hl-muted">│</span>    approved = hitl_gate(story)                          <span class="hl-muted">│</span>
+          <span class="hl-muted">│</span>    if not approved: manifest.skip(story); continue       <span class="hl-muted">│</span>
+          <span class="hl-muted">│</span>                                                         <span class="hl-muted">│</span>
+          <span class="hl-muted">│</span>    manifest.set_status(story, <span class="hl-yellow">"in_progress"</span>)            <span class="hl-muted">│</span>  ← write to disk NOW
+          <span class="hl-muted">│</span>    result = supervisor.run(story, thread_id=story.id)    <span class="hl-muted">│</span>
+          <span class="hl-muted">│</span>    <span class="hl-muted"># supervisor runs with its own SQLite checkpoint</span>         <span class="hl-muted">│</span>
+          <span class="hl-muted">│</span>                                                         <span class="hl-muted">│</span>
+          <span class="hl-muted">│</span>    if result.success:                                    <span class="hl-muted">│</span>
+          <span class="hl-muted">│</span>      manifest.complete(story, result)  <span class="hl-muted"># write to disk</span>  <span class="hl-muted">│</span>
+          <span class="hl-muted">│</span>    else:                                                 <span class="hl-muted">│</span>
+          <span class="hl-muted">│</span>      manifest.fail(story, result.error)                  <span class="hl-muted">│</span>
+          <span class="hl-muted">│</span>      ask_user_to_continue_or_stop()                      <span class="hl-muted">│</span>
+          <span class="hl-muted">│</span>                                                         <span class="hl-muted">│</span>
+          <span class="hl-muted">└─────────────────────────────────────────────────────────┘</span>
+                         │
+                         ▼
+          <span class="hl-green">manifest.status = "completed"</span>  →  show final summary panel</pre>
+    </div>
+
+    <h3 class="sub">Recovery — What Happens When the Agent Is Interrupted</h3>
+
+    <div class="diagram-wrap">
+      <div class="diagram-label dl-teal">Interruption & Resume — The Exact Recovery Sequence</div>
+      <pre>
+  <span class="hl-muted">SCENARIO: Agent is executing STORY-002 (Course Management)</span>
+  <span class="hl-muted">         Coder has just written course_service.py but not yet run tests.</span>
+  <span class="hl-muted">         User presses Ctrl+C.</span>
+
+  <span class="hl-red">SIGNAL HANDLER fires (registered on startup)</span>
+  ├── Catches SIGINT / SIGTERM
+  ├── Reads last tool call from memory: last_action = "Coder: wrote course_service.py"
+  ├── Updates manifest: story.last_action = last_action
+  ├── manifest.status stays "in_progress" (NOT reset to pending)
+  ├── Calls save_checkpoint(thread_id, memory.messages) → writes to SQLite NOW
+  ├── Writes manifest to disk (atomic temp file + rename)
+  └── Prints: "⚡ Interrupted — progress saved. Resume with: educode run"
+
+  <span class="hl-muted">──────────────────────────────────────────────────────────</span>
+
+  <span class="hl-green">USER RUNS: educode resume  (or educode run — same command)</span>
+
+  STEP 1: Load manifest from .educode/tasks/admin_lms_4a7f2c.json
+  STEP 2: Find first story where status == "in_progress" OR status == "pending"
+          → STORY-002 is "in_progress"
+  STEP 3: Check if SQLiteConversationMemory has messages for thread_id "admin_lms_4a7f2c:STORY-002"
+          → YES → <span class="hl-green">RESUME from saved message history</span>
+          → NO  → <span class="hl-yellow">RESET to "pending", restart story from beginning</span>
+  STEP 4: Show resume panel:
+          "Resuming STORY-002: Course Management
+           Last action: Coder wrote course_service.py
+           Continuing from saved conversation state..."
+  STEP 5: messages = load_checkpoint("admin_lms_4a7f2c:STORY-002")
+          supervisor.invoke({"input": story.description, "chat_history": messages})
+          → agent sees full history, knows what it already did, continues from next step
+  STEP 6: Reviewer runs, approves, Runner executes tests, story completes
+  STEP 7: manifest updated: STORY-002 → "completed"
+  STEP 8: Loop continues to STORY-003 (Analytics)</pre>
+    </div>
+
+    <h3 class="sub">Story Dependency Graph — Handling Depends_On</h3>
+
+    <div class="diagram-wrap">
+      <div class="diagram-label dl-purple">LMS Admin — Story Dependency Graph</div>
+      <pre>
+  <span class="hl-muted">"Implement admin panel for LMS"</span>
+
+  <span class="hl-teal">STORY-001: User Management</span>     ←── no dependencies, runs first
+  <span class="hl-teal">STORY-002: Course Management</span>    ←── no dependencies, runs second
+        │         │
+        ▼         ▼
+  <span class="hl-purple">STORY-003: Enrollment System</span>    ←── depends_on: [STORY-001, STORY-002]
+  <span class="hl-purple">STORY-004: Role & Permissions</span>   ←── depends_on: [STORY-001]
+        │
+        ▼
+  <span class="hl-yellow">STORY-005: Analytics Dashboard</span>  ←── depends_on: [STORY-001, STORY-002, STORY-003]
+  <span class="hl-yellow">STORY-006: Audit Log</span>            ←── depends_on: [STORY-004]
+        │
+        ▼
+  <span class="hl-green">STORY-007: Admin Settings</span>       ←── depends_on: [STORY-004, STORY-006]
+  <span class="hl-green">STORY-008: Email Notifications</span>  ←── depends_on: [STORY-003]
+  <span class="hl-green">STORY-009: API Key Management</span>   ←── depends_on: [STORY-004]
+
+  Planner writes depends_on by analyzing which modules each story will import.
+  Execution loop uses topological sort to determine safe execution order.
+  Stories with no blocking dependencies run first; others wait.
+
+  <span class="hl-muted">What CANNOT run in parallel (yet): stories that write to the same files.</span>
+  <span class="hl-muted">Phase 5 extension: parallel story execution for independent stories.</span></pre>
+    </div>
+
+    <h3 class="sub">New CLI Commands for Long-Running Tasks</h3>
+
+    <div class="comp-grid">
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--teal)">educode run "big task"</div>
+        <h4>Start or Resume a Project</h4>
+        <ul>
+          <li>If no manifest exists → Planner runs, creates manifest, then execution loop starts</li>
+          <li>If manifest exists and is in_progress → auto-resumes (no flag needed)</li>
+          <li>If manifest exists and is completed → prompts "Already done. Start fresh? [y/n]"</li>
+          <li>Shows project header panel: total stories, completed, remaining, cost so far</li>
+          <li>Each story shown in its own approval panel before execution</li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--purple)">educode status</div>
+        <h4>Project Progress Dashboard</h4>
+        <ul>
+          <li>Lists all manifests in <code>.educode/tasks/</code></li>
+          <li>For each: title, progress bar (completed/total stories), cost, last active time</li>
+          <li>Per-story breakdown: <span style="color:var(--green)">✓</span> completed, <span style="color:var(--yellow)">⟳</span> in_progress, <span style="color:var(--muted)">○</span> pending, <span style="color:var(--red)">✗</span> failed</li>
+          <li>Shows files created/modified count per completed story</li>
+          <li>Total tokens and cost across all stories</li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--yellow)">educode story skip STORY-003</div>
+        <h4>Skip / Retry Individual Stories</h4>
+        <ul>
+          <li><code>skip</code> — marks story as skipped, unblocks dependents that don't strictly need it</li>
+          <li><code>retry STORY-003</code> — resets story from failed/completed → pending, re-runs</li>
+          <li><code>show STORY-003</code> — shows full story detail: files, tokens, test results, last action</li>
+          <li><code>edit STORY-003</code> — opens story description in editor to refine the task before retry</li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--green)">educode plan "big task"</div>
+        <h4>Dry-Run Planning Only</h4>
+        <ul>
+          <li>Runs Planner, generates and writes manifest, then <strong>stops</strong> — does not execute any stories</li>
+          <li>User can review the story list, edit titles/descriptions, add/remove stories</li>
+          <li>Useful for reviewing scope before committing compute budget</li>
+          <li>Shows estimated token cost per story before any execution</li>
+          <li>Then run <code>educode run</code> to start executing</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="sub">Terminal UI — Long-Running Project View</h3>
+
+    <div class="tui-mockup">
+      <div class="tui-titlebar">
+        <div class="tui-dot" style="background:#FF5F57"></div>
+        <div class="tui-dot" style="background:#FFBD2E"></div>
+        <div class="tui-dot" style="background:#28C840"></div>
+        <span class="tui-title">Terminal — educode status</span>
+      </div>
+      <div class="tui-body">
+        <div class="tui-box tui-box-teal">
+          <span class="tui-cyan">⬡ EduCode Agent</span> <span class="tui-muted">· Project: admin_lms_4a7f2c</span><br>
+          <span class="tui-white">Implement admin panel for LMS application</span><br>
+          <span class="tui-muted">Started: Jun 22 10:00 · Last active: Jun 22 11:47</span>
+        </div>
+        <br>
+        <span class="tui-muted">Progress  </span><span class="tui-green">████████████</span><span class="tui-muted">░░░░░░░░░░░░░░░░░░░░  3 / 9 stories</span><br><br>
+        <span class="tui-muted">Story breakdown:</span><br>
+        <span class="tui-green">  ✓ STORY-001</span> <span class="tui-white">User Management</span>         <span class="tui-muted">8 tests · 38.4k tokens · 13m</span><br>
+        <span class="tui-green">  ✓ STORY-002</span> <span class="tui-white">Course Management</span>        <span class="tui-muted">11 tests · 44.1k tokens · 16m</span><br>
+        <span class="tui-green">  ✓ STORY-003</span> <span class="tui-white">Enrollment System</span>         <span class="tui-muted">9 tests · 42.3k tokens · 15m</span><br>
+        <span class="tui-yellow">  ⟳ STORY-004</span> <span class="tui-white">Role &amp; Permissions</span>        <span class="tui-muted">in progress · last: Coder writing permissions.py</span><br>
+        <span class="tui-muted">  ○ STORY-005</span> <span class="tui-muted">Analytics Dashboard</span>        <span class="tui-muted">waiting on STORY-003</span><br>
+        <span class="tui-muted">  ○ STORY-006</span> <span class="tui-muted">Audit Log</span>                  <span class="tui-muted">waiting on STORY-004</span><br>
+        <span class="tui-muted">  ○ STORY-007</span> <span class="tui-muted">Admin Settings</span>             <span class="tui-muted">pending</span><br>
+        <span class="tui-muted">  ○ STORY-008</span> <span class="tui-muted">Email Notifications</span>        <span class="tui-muted">pending</span><br>
+        <span class="tui-muted">  ○ STORY-009</span> <span class="tui-muted">API Key Management</span>         <span class="tui-muted">pending</span><br>
+        <br>
+        <span class="tui-muted">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span><br>
+        <span class="tui-white">Total tokens: </span><span class="tui-muted">124,800</span>  <span class="tui-white">Cost: </span><span class="tui-yellow">$0.31</span>  <span class="tui-white">Est. remaining: </span><span class="tui-muted">~$0.48</span><br>
+        <span class="tui-cyan">Run `educode run` to resume from STORY-004</span>
+      </div>
+    </div>
+
+    <h3 class="sub">Manifest Manager — Key Component Responsibilities</h3>
+
+    <div class="comp-grid">
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--teal)">rag/manifest.py → NEW: tasks/manifest_manager.py</div>
+        <h4>ManifestManager Class</h4>
+        <ul>
+          <li><code>create(description) → Manifest</code> — generates manifest_id, creates empty manifest file</li>
+          <li><code>load(manifest_id) → Manifest</code> — reads from <code>.educode/tasks/{id}.json</code></li>
+          <li><code>find_active() → Manifest | None</code> — scans for any non-completed manifest</li>
+          <li><code>next_ready_story() → Story | None</code> — topological sort, returns first story whose depends_on are all completed</li>
+          <li><code>set_status(story_id, status)</code> — updates and <strong>immediately writes to disk</strong> (atomic write via temp file + rename)</li>
+          <li><code>complete(story_id, result)</code> — sets completed, records files, tests, tokens, timestamp</li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--purple)">agents/executor.py — NEW</div>
+        <h4>StoryExecutor — The Execution Loop</h4>
+        <ul>
+          <li>Holds reference to ManifestManager + Supervisor agent</li>
+          <li>Registers SIGINT/SIGTERM handlers on startup for clean shutdown</li>
+          <li>Runs the <code>while has_pending_stories</code> loop</li>
+          <li>Constructs per-story <code>config = {"configurable": {"thread_id": f"{manifest_id}:{story_id}"}}</code></li>
+          <li>Detects resume: if story is in_progress and checkpoint exists → <code>supervisor.stream(None, config)</code></li>
+          <li>After each story: updates manifest, shows story completion panel, continues</li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--yellow)">agents/planner.py — EXTENDED</div>
+        <h4>Planner — Story Decomposition</h4>
+        <ul>
+          <li>Given a large task description + RAG context of codebase, outputs structured story list</li>
+          <li>Uses <code>ChatOpenAI.with_structured_output(StoryList)</code> to get typed JSON</li>
+          <li><code>StoryList</code>: list of <code>Story</code> objects with id, title, description, depends_on, estimated_files</li>
+          <li>RAG-informed: queries codebase to understand existing structure before planning</li>
+          <li>Stories are sized to ~1 LLM context window each (not too big, not too small)</li>
+          <li>Writes manifest to disk before returning — if Planner crashes mid-run, no work lost</li>
+        </ul>
+      </div>
+      <div class="comp-card">
+        <div class="comp-tag" style="color:var(--green)">State at every write — Atomic Disk Updates</div>
+        <h4>Crash Safety Design</h4>
+        <ul>
+          <li>All manifest writes use: write to <code>{manifest_id}.tmp.json</code> → <code>os.rename()</code> → atomic on POSIX</li>
+          <li>Story status is written to disk <strong>before</strong> the supervisor starts, not after</li>
+          <li>SQLite checkpoint is written by LangGraph after every node completion — independent of manifest</li>
+          <li>On recovery: if manifest says in_progress but SQLite has no checkpoint → reset to pending (safe restart)</li>
+          <li>Completed stories are idempotent: even if re-read, <code>next_ready_story()</code> skips them</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout" style="background: rgba(45,212,191,0.07); border: 1px solid rgba(45,212,191,0.3); border-left: 4px solid var(--teal);">
+      <div class="icon">📁</div>
+      <div class="content">
+        <div class="label" style="color:var(--teal)">New Files Added to Folder Structure</div>
+        <p>
+          <code>src/educode_agent/agents/executor.py</code> — StoryExecutor: execution loop, SIGINT handler, resume logic<br>
+          <code>src/educode_agent/agents/planner.py</code> — extended: structured output StoryList, RAG-informed decomposition<br>
+          <code>src/educode_agent/tasks/manifest_manager.py</code> — ManifestManager: CRUD on task manifests<br>
+          <code>src/educode_agent/tasks/models.py</code> — Pydantic models: Manifest, Story, StoryStatus, StoryResult<br>
+          <code>src/educode_agent/cli/commands/plan.py</code> — <code>educode plan</code> dry-run planning command<br>
+          <code>src/educode_agent/cli/commands/story.py</code> — <code>educode story skip/retry/show</code> story management<br>
+          <code>src/educode_agent/cli/ui/project_panel.py</code> — Rich project progress board (the status display above)
+        </p>
+      </div>
+    </div>
+
+    <h3 class="sub">Integration With Existing Architecture — What Changes</h3>
+
+    <div class="diagram-wrap">
+      <div class="diagram-label dl-teal">Updated System Flow — Long-Running Task Mode vs Single-Task Mode</div>
+      <pre>
+  <span class="hl-teal">SINGLE-TASK MODE</span>  (existing, unchanged)
+  <span class="hl-muted">educode run "add pagination"  →  Session → Supervisor → done</span>
+  <span class="hl-muted">Used for: small, scoped tasks that fit in one agent run</span>
+
+  <span class="hl-purple">PROJECT MODE</span>  (new, wraps existing supervisor)
+  <span class="hl-muted">educode run "implement admin panel"</span>
+       │
+       ▼
+  <span class="hl-purple">ManifestManager</span>  (new outer layer)
+  ├── Creates or loads manifest
+  ├── Runs StoryExecutor loop
+  │     │
+  │     │  for each story:
+  │     ▼
+  │   <span class="hl-yellow">Session Manager</span>  (unchanged — just uses story-scoped thread_id)
+  │     │
+  │     ▼
+  │   <span class="hl-purple">Supervisor</span>  (unchanged — Planner→Coder→Reviewer→HITL→Runner)
+  │     │
+  │     ▼
+  │   Story result → ManifestManager.complete(story)
+  │     │
+  │     └── next story...
+  └── All stories done → manifest.status = "completed"
+
+  <span class="hl-green">KEY INSIGHT:</span> The Supervisor is identical in both modes.
+  ManifestManager is a thin wrapper that calls it repeatedly with different
+  thread_ids and stories. No changes needed to any agent logic.
+  The SQLite checkpointer already handles per-thread_id state — it just works.</pre>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /container -->
+</body>
+</html>
