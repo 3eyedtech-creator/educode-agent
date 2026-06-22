@@ -41,3 +41,6 @@ jobs:
 
       - name: Format (ruff format)
         run: poetry run ruff format --check src/ tests/
+
+      - name: Unit tests
+        run: poetry run pytest tests/unit/ -v
