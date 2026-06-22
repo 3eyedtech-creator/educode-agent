@@ -15,6 +15,7 @@ from educode_agent.config.paths import get_config_path
 __all__ = [
     "ProjectConfig",
     "ProjectConfigError",
+    "load_config_mapping",
     "load_project_config",
     "save_project_config",
 ]
@@ -45,12 +46,37 @@ class ProjectConfig(BaseModel):
         return Path(value).expanduser()
 
     def to_yaml_dict(self) -> dict[str, Any]:
-        """Serialize to a YAML-friendly dictionary."""
-        data = self.model_dump(mode="json")
+        """Serialize to a YAML-friendly dictionary (omit unset ``None`` fields)."""
+        data = self.model_dump(mode="json", exclude_none=True, exclude_unset=True)
         qdrant_path = data.get("qdrant_path")
         if qdrant_path is not None:
             data["qdrant_path"] = str(qdrant_path)
         return data
+
+
+def load_config_mapping(path: Path) -> dict[str, Any]:
+    """Load a YAML mapping from ``path``; returns ``{}`` when the file is missing."""
+    if not path.exists():
+        return {}
+
+    try:
+        raw = path.read_text(encoding="utf-8")
+        parsed = yaml.safe_load(raw)
+    except yaml.YAMLError as exc:
+        msg = f"Invalid YAML in config {path}"
+        raise ProjectConfigError(msg) from exc
+    except OSError as exc:
+        msg = f"Unable to read config {path}"
+        raise ProjectConfigError(msg) from exc
+
+    if parsed is None:
+        return {}
+
+    if not isinstance(parsed, dict):
+        msg = f"Config must be a mapping, got {type(parsed).__name__} in {path}"
+        raise ProjectConfigError(msg)
+
+    return parsed
 
 
 def load_project_config(
@@ -60,28 +86,9 @@ def load_project_config(
 ) -> ProjectConfig:
     """Load project config from `.educode/config.yaml`, or defaults if missing."""
     config_path = get_config_path(repo_root, create=create_dirs)
-    if not config_path.exists():
-        return ProjectConfig()
 
     try:
-        raw = config_path.read_text(encoding="utf-8")
-        parsed = yaml.safe_load(raw)
-    except yaml.YAMLError as exc:
-        msg = f"Invalid YAML in project config {config_path}"
-        raise ProjectConfigError(msg) from exc
-    except OSError as exc:
-        msg = f"Unable to read project config {config_path}"
-        raise ProjectConfigError(msg) from exc
-
-    if parsed is None:
-        return ProjectConfig()
-
-    if not isinstance(parsed, dict):
-        msg = f"Project config must be a mapping, got {type(parsed).__name__}"
-        raise ProjectConfigError(msg)
-
-    try:
-        return ProjectConfig.model_validate(parsed)
+        return ProjectConfig.model_validate(load_config_mapping(config_path))
     except ValidationError as exc:
         msg = f"Invalid project config in {config_path}"
         raise ProjectConfigError(msg) from exc
