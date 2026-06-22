@@ -5,6 +5,9 @@ description = "Autonomous coding agent — local-first, RAG-aware multi-agent CL
 authors = []
 packages = [{ include = "educode_agent", from = "src" }]
 
+[tool.poetry.scripts]
+educode = "educode_agent.main:app"
+
 [tool.poetry.dependencies]
 python = "^3.11"
 langchain = "^1.0"
