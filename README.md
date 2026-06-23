@@ -306,15 +306,13 @@ educode -v chat
 
 ## Development
 
+See **[DEVELOPMENT.md](DEVELOPMENT.md)** for copy-paste commands to test locally, verify PyPI releases, and publish new versions.
+
+Quick start:
+
 ```bash
 poetry install --with dev
 poetry run pytest tests/unit
-poetry run ruff check src tests
-```
-
-Mock mode (no API calls) for local testing:
-
-```bash
 poetry run educode --model mock:loop run "test task"
 ```
 

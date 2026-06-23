@@ -136,7 +136,7 @@ def _wrap_registry_tool(
     name = tool_def.name
     description = tool_def.description
 
-    @tool(name=name, description=description)
+    @tool(name, description=description)
     def _callable(**kwargs: Any) -> dict[str, Any]:
         return registry.run(name, kwargs, execution_context)
 
