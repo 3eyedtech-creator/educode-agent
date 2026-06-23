@@ -7,7 +7,11 @@ from pathlib import Path
 import click
 
 from educode_agent import __version__
+from educode_agent.cli.commands.chat import chat
 from educode_agent.cli.commands.config import config_group
+from educode_agent.cli.commands.init import init
+from educode_agent.cli.commands.run import run
+from educode_agent.cli.commands.status import status
 from educode_agent.cli.context import build_cli_context
 
 __all__ = ["app"]
@@ -51,3 +55,7 @@ def app(
 
 
 app.add_command(config_group)
+app.add_command(init)
+app.add_command(chat)
+app.add_command(run)
+app.add_command(status)
