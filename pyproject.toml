@@ -2,8 +2,37 @@
 name = "educode-agent"
 version = "0.1.0"
 description = "Autonomous coding agent — local-first, RAG-aware multi-agent CLI"
-authors = []
+authors = ["EduCode Agent Contributors"]
+license = "MIT"
+readme = "README.md"
+homepage = "https://github.com/3eyedtech-creator/educode-agent"
+repository = "https://github.com/3eyedtech-creator/educode-agent"
+documentation = "https://github.com/3eyedtech-creator/educode-agent#readme"
+keywords = [
+    "coding-agent",
+    "llm",
+    "cli",
+    "langchain",
+    "rag",
+    "developer-tools",
+    "ai",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+    "Topic :: Software Development :: Code Generators",
+    "Typing :: Typed",
+]
 packages = [{ include = "educode_agent", from = "src" }]
+include = ["LICENSE", "README.md", ".env.example"]
 
 [tool.poetry.scripts]
 educode = "educode_agent.main:app"

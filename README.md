@@ -1,5 +1,9 @@
 # EduCode Agent
 
+[![CI](https://github.com/3eyedtech-creator/educode-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/3eyedtech-creator/educode-agent/actions/workflows/ci.yml)
+
+Repository: [github.com/3eyedtech-creator/educode-agent](https://github.com/3eyedtech-creator/educode-agent)
+
 EduCode is a local-first, RAG-aware coding agent CLI. Open any project folder, run `educode`, and work with your codebase through natural language — ask questions, generate changes, debug failures, and run validation tasks.
 
 It works similarly to Claude Code: the agent indexes your repository, understands context via semantic search, and uses a multi-agent supervisor (planner, coder, reviewer, runner) with human approval before mutating files.
@@ -27,19 +31,53 @@ No Docker or separate vector database install is needed — Qdrant runs embedded
 
 ## Installation
 
-### End users (from PyPI)
+### End users (PyPI) — recommended
 
-> **Note:** PyPI publishing is planned; until release, use the development install below.
+Install from PyPI with pip:
 
 ```bash
 pip install educode-agent
 ```
 
+PyPI normalizes names, so this also works:
+
+```bash
+pip install educode_agent
+```
+
+For an isolated CLI install (recommended, like Claude Code):
+
+```bash
+pipx install educode-agent
+```
+
+Verify the `educode` command is available:
+
+```bash
+educode --version
+```
+
+If `educode` is not found, ensure your Python scripts directory is on `PATH`:
+
+| Platform | Typical scripts location |
+|----------|--------------------------|
+| Linux / macOS | `~/.local/bin` |
+| Windows | `%APPDATA%\Python\Python3xx\Scripts` |
+
+Then open any project folder and start the agent:
+
+```bash
+cd /path/to/your-project
+educode
+```
+
+That launches the interactive chat session (same as `educode chat`).
+
 ### From source (developers)
 
 ```bash
-git clone <your-repo-url>
-cd coding_agent
+git clone https://github.com/3eyedtech-creator/educode-agent.git
+cd educode-agent
 poetry install
 ```
 
@@ -282,4 +320,52 @@ poetry run educode --model mock:loop run "test task"
 
 ## License
 
-See repository license file (to be added).
+MIT — see [LICENSE](LICENSE).
+
+## Publishing to PyPI (maintainers)
+
+### One-time PyPI setup
+
+1. Create an account at [pypi.org](https://pypi.org/account/register/).
+2. Register the project name `educode-agent` on PyPI (first upload claims it).
+3. Enable **Trusted Publishing** on PyPI for this GitHub repo (recommended):
+   - PyPI project → Publishing → Add GitHub Actions publisher
+   - Repository: `3eyedtech-creator/educode-agent`
+   - Workflow: `release.yml`
+   - Environment name: `pypi`
+4. In GitHub repo **Settings → Environments**, create environment `pypi` (used by the release workflow).
+
+### Release a new version
+
+```bash
+# 1. Bump version in pyproject.toml and src/educode_agent/__init__.py
+poetry version patch   # or minor / major
+
+# 2. Sync __init__.py version manually to match pyproject.toml
+
+# 3. Commit, tag, and push
+git add pyproject.toml src/educode_agent/__init__.py
+git commit -m "chore(release): bump version to $(poetry version -s)"
+git tag "v$(poetry version -s)"
+git push origin main --tags
+```
+
+Pushing a `v*.*.*` tag triggers `.github/workflows/release.yml`, which runs tests, builds the wheel/sdist, publishes to PyPI, and creates a GitHub Release.
+
+### Verify locally before publishing
+
+```bash
+poetry build
+pip install dist/educode_agent-*.whl
+educode --version
+cd /path/to/a/test/project
+educode init --mock-index
+educode --model mock:loop run "smoke test"
+```
+
+### Manual publish (without GitHub Actions)
+
+```bash
+poetry build
+poetry publish   # requires PYPI_API_TOKEN configured
+```

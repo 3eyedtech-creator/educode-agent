@@ -44,3 +44,6 @@ jobs:
 
       - name: Unit tests
         run: poetry run pytest tests/unit/ -v
+
+      - name: Verify package build
+        run: poetry build
