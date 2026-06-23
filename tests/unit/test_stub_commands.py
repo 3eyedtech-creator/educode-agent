@@ -9,7 +9,7 @@ from click.testing import CliRunner
 
 from educode_agent.cli.app import app
 
-STUB_COMMANDS = ("init", "chat", "status")
+STUB_COMMANDS = ("status",)
 
 
 def test_stub_commands_appear_in_help() -> None:

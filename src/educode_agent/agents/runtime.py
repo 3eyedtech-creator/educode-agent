@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from educode_agent.agents.factory import AgentLike, build_role_agent, default_role_specs
-from educode_agent.agents.supervisor import SupervisorLoop
+from educode_agent.agents.supervisor_loop import SupervisorLoop
 from educode_agent.memory import SessionContext
 from educode_agent.tools import ExecutionContext, ToolRegistry
 

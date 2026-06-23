@@ -18,7 +18,7 @@ from educode_agent.cli.logging_setup import configure_logging
 __all__ = ["app"]
 
 
-@click.group()
+@click.group(invoke_without_command=True)
 @click.version_option(__version__, prog_name="educode")
 @click.option(
     "-v",
@@ -54,6 +54,8 @@ def app(
         model_override=model_override,
         repo_root=repo,
     )
+    if ctx.invoked_subcommand is None:
+        ctx.invoke(chat)
 
 
 app.add_command(config_group)

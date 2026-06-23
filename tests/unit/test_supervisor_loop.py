@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from educode_agent.agents.supervisor import LoopEscalationRequired, SupervisorLoop
+from educode_agent.agents.supervisor_loop import LoopEscalationRequired, SupervisorLoop
 
 
 @dataclass
