@@ -13,6 +13,7 @@ from educode_agent.cli.commands.init import init
 from educode_agent.cli.commands.run import run
 from educode_agent.cli.commands.status import status
 from educode_agent.cli.context import build_cli_context
+from educode_agent.cli.logging_setup import configure_logging
 
 __all__ = ["app"]
 
@@ -47,6 +48,7 @@ def app(
     repo: Path,
 ) -> None:
     """Autonomous coding agent — local-first, RAG-aware multi-agent CLI."""
+    configure_logging(verbose=verbose)
     ctx.obj = build_cli_context(
         verbose=verbose,
         model_override=model_override,
