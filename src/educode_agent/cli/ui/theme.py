@@ -45,4 +45,4 @@ ICONS: dict[str, str] = {
 
 def themed_console(**kwargs: object) -> Console:
     """Return a Rich console using the EduCode theme."""
-    return Console(theme=THEME, **kwargs)  # type: ignore[arg-type]
+    return Console(theme=THEME, **kwargs)

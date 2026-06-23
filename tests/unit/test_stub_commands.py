@@ -1,4 +1,4 @@
-"""Tests for stub CLI commands (init, chat, run, status)."""
+"""Tests for stub CLI commands (init, chat, status)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from click.testing import CliRunner
 
 from educode_agent.cli.app import app
 
-STUB_COMMANDS = ("init", "chat", "run", "status")
+STUB_COMMANDS = ("init", "chat", "status")
 
 
 def test_stub_commands_appear_in_help() -> None:
